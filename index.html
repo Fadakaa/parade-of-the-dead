@@ -885,16 +885,16 @@ var RHYTHM=[
 ];
 var RHYTHM_OPEN_PLAN=RHYTHM[1];
 var STAGES=[
- {lvl:'office',floor:1,name:'Reception',bpm:96,tag:'Brain drain. Please sign in.',layout:null,lock:180,heatT:130,quota:5,want:11,fire:0.95,ai:0,tier:1,nests:0,puzzle:null,cast:{intern:3,receptionist:2,accountant:2,firstaid:1.5}},
- {lvl:'office',floor:2,name:'Open Plan',bpm:104,tag:'Open plan. Nowhere to hide.',layout:{t:'corridor',loop:false},lock:165,heatT:130,quota:8,want:13,fire:1.235,ai:1,tier:1,nests:0,puzzle:'key',beat:RHYTHM_OPEN_PLAN,cast:{intern:3,accountant:2,it:3,firstaid:1.5,receptionist:1,guard:1.18,firefighter:0.8}},
- {lvl:'office',floor:3,name:'Executive Floor',bpm:112,tag:'The board will see you now.',layout:{t:'roads',loop:false},earned:'roads',lock:165,heatT:135,quota:10,want:15,fire:1.092,ai:2,tier:1,nests:0,puzzle:'plates',cast:{intern:2,accountant:2.5,it:2,chef:1.5,firstaid:1,guard:1.81,firefighter:1.2}},
- {lvl:'gym',floor:1,name:'Cardio',tag:'No pain, no gain. Mostly pain.',layout:null,lock:165,heatT:135,quota:11,want:14,fire:0.902,ai:1,tier:2,nests:0,puzzle:'key',cast:{trainer:3,influencer:2,nutritionist:1.5,yoga:1.5,gymbro:1.5,guard:2.23}},
- {lvl:'gym',floor:2,name:'Free Weights',tag:'Lift with your legs. Run with them too.',layout:{t:'chain',loop:false},earned:'chain',lock:165,heatT:145,quota:13,want:15,fire:0.855,ai:2,tier:2,nests:0,puzzle:'plates',cast:{gymbro:3,trainer:2,boxer:1.5,yoga:1.5,nutritionist:1,guard:2.79}},
- {lvl:'gym',floor:3,name:'The Ring',tag:'Ding ding. Nobody goes the distance.',layout:{t:'corridor',loop:true},lock:180,heatT:155,quota:15,want:16,fire:0.807,ai:2,tier:2,nests:1,puzzle:'key',cast:{boxer:2.5,gymbro:2.5,trainer:2,influencer:1.5,yoga:1,guard:2.86,hunter:1.56}},
- {lvl:'lab',floor:1,name:'Wet Lab',tag:'Mad science. Madder lunch.',layout:null,lock:180,heatT:155,quota:14,want:17,fire:0.807,ai:2,tier:3,nests:1,puzzle:'plates',cast:{scientist:2,labtech:3,doctor:1.5,it:1.5,hazmat:1,soldier:2.13,hunter:1.2}},
- {lvl:'lab',floor:2,name:'Containment',tag:'Please remain contained. Please.',layout:{t:'corridor',loop:true},lock:195,heatT:160,quota:16,want:18,fire:0.76,ai:2,tier:3,nests:1,puzzle:'key',cast:{scientist:2.5,hazmat:1.5,doctor:1.5,labtech:2,soldier:2.45,hunter:1.63,grenadier:1.22,rail:0.82}},
- {lvl:'lab',floor:3,name:'Clean Room',tag:'Spotless. Not for long.',layout:{t:'split',loop:true},lock:210,heatT:170,quota:18,want:19,fire:0.712,ai:2,tier:3,nests:2,puzzle:'plates',cast:{scientist:3,hazmat:2,doctor:1.5,labtech:1.5,soldier:2.78,hunter:1.67,flamer:1.39,grenadier:1.39,rail:1.25}},
- {lvl:'streets',floor:1,name:'Last Stand',tag:'Last stand. First course.',quota:30,want:16,fire:0.7,ai:2,tier:3,nests:2,puzzle:null,endless:true,boss:true,cast:{intern:2,accountant:2,chef:1.5,influencer:1.5,gymbro:1.5,doctor:1.5,scientist:1,it:1,boxer:1,yoga:1,hazmat:0.5,firefighter:1,guard:2,soldier:1.5,hunter:1,flamer:0.8,grenadier:0.8,rail:0.7}}
+ {lvl:'office',floor:1,name:'Reception',bpm:96,tag:'Brain drain. Please sign in.',layout:null,lock:180,heatT:130,quota:5,want:11,fire:0.95,ai:0,tier:1,nests:0,puzzle:null,lone:'guard',cast:{intern:3,receptionist:2,accountant:2,firstaid:1.5}},
+ {lvl:'office',floor:2,name:'Open Plan',bpm:104,tag:'Open plan. Nowhere to hide.',layout:{t:'corridor',loop:false},lock:165,heatT:130,quota:8,want:13,fire:1.235,ai:1,tier:1,nests:0,puzzle:'key',beat:RHYTHM_OPEN_PLAN,cast:{intern:3,accountant:2,it:3,firstaid:1.5,receptionist:1,guard:1.61,firefighter:0.8}},
+ {lvl:'office',floor:3,name:'Executive Floor',bpm:112,tag:'The board will see you now.',layout:{t:'roads',loop:false},earned:'roads',lock:165,heatT:135,quota:10,want:15,fire:1.092,ai:2,tier:1,nests:0,puzzle:'plates',cast:{intern:2,accountant:2.5,it:2,chef:1.5,firstaid:1,guard:2.47,firefighter:1.2}},
+ {lvl:'gym',floor:1,name:'Cardio',tag:'No pain, no gain. Mostly pain.',layout:null,lock:165,heatT:135,quota:11,want:14,fire:0.902,ai:1,tier:2,nests:0,puzzle:'key',cast:{trainer:3,influencer:2,nutritionist:1.5,yoga:1.5,gymbro:1.5,guard:3.06}},
+ {lvl:'gym',floor:2,name:'Free Weights',tag:'Lift with your legs. Run with them too.',layout:{t:'chain',loop:false},earned:'chain',lock:165,heatT:145,quota:13,want:15,fire:0.855,ai:2,tier:2,nests:0,puzzle:'plates',cast:{gymbro:3,trainer:2,boxer:1.5,yoga:1.5,nutritionist:1,guard:4.12}},
+ {lvl:'gym',floor:3,name:'The Ring',tag:'Ding ding. Nobody goes the distance.',layout:{t:'corridor',loop:true},lock:180,heatT:155,quota:15,want:16,fire:0.807,ai:2,tier:2,nests:1,puzzle:'key',cast:{boxer:2.5,gymbro:2.5,trainer:2,influencer:1.5,yoga:1,guard:4.75,hunter:2.59}},
+ {lvl:'lab',floor:1,name:'Wet Lab',tag:'Mad science. Madder lunch.',layout:null,lock:180,heatT:155,quota:14,want:17,fire:0.807,ai:2,tier:3,nests:1,puzzle:'plates',cast:{scientist:2,labtech:3,doctor:1.5,it:1.5,hazmat:1,soldier:3.15,hunter:1.78}},
+ {lvl:'lab',floor:2,name:'Containment',tag:'Please remain contained. Please.',layout:{t:'corridor',loop:true},lock:195,heatT:160,quota:16,want:18,fire:0.76,ai:2,tier:3,nests:1,puzzle:'key',cast:{scientist:2.5,hazmat:1.5,doctor:1.5,labtech:2,soldier:4.12,hunter:2.74,grenadier:2.05,rail:1.38}},
+ {lvl:'lab',floor:3,name:'Clean Room',tag:'Spotless. Not for long.',layout:{t:'split',loop:true},lock:210,heatT:170,quota:18,want:19,fire:0.712,ai:2,tier:3,nests:2,puzzle:'plates',cast:{scientist:3,hazmat:2,doctor:1.5,labtech:1.5,soldier:6.06,hunter:3.64,flamer:3.03,grenadier:3.03,rail:2.73}},
+ {lvl:'streets',floor:1,name:'Last Stand',tag:'Last stand. First course.',quota:30,want:16,fire:0.7,ai:2,tier:3,nests:2,puzzle:null,endless:true,boss:true,cast:{intern:2,accountant:2,chef:1.5,influencer:1.5,gymbro:1.5,doctor:1.5,scientist:1,it:1,boxer:1,yoga:1,hazmat:0.5,firefighter:1,guard:3.16,soldier:2.37,hunter:1.58,flamer:1.26,grenadier:1.26,rail:1.11}}
 ];
 for(var RI=0;RI<RHYTHM.length;RI++){ STAGES[RI].beat=RHYTHM[RI]; STAGES[RI].bpm=RHYTHM[RI].bpm; } // every building floor on the beat (RHYTHM above)
 /* Room layouts, authored in a canonical frame: u runs across the floor (0..1), v runs from the entry wall (0) to the
@@ -2252,6 +2252,12 @@ var Ads=(function(){
 /* ---------- stats ---------- */
 function stanceScale(){ if(G&&G.match) return 1; return META.stance==='tiny'?0.75:(META.stance==='huge'?1.4:1); }
 function segScale(){ if(G&&G.match) return 1; return META.stance==='tiny'?0.75:(META.stance==='huge'?1.2:1); }
+/* The horde is drawn about the head's size (owner, 1 Dec playtest: "roughly the same size as you, just a little bit
+   smaller"): SEG_LOOK of a fresh head (HEAD_R), on the stance's own zombie scale, so Tiny and Huge keep their difference,
+   and on a half pixel, so the sprite cache (drawCharCached) keeps one key a stance. Drawing only: SEG_R stays the
+   collision radius, so walls, doors, spacing, plates and every hit are as they were. A match draws at SEG_R as before. */
+var SEG_LOOK=0.86; // r 12 for a fresh head of 14: by painted pixels 0.84 of the head across (the bright bodies read a touch bigger than that)
+function segDrawR(){ if(G&&G.match) return SEG_R; return Math.round(HEAD_R*SEG_LOOK*segScale()*2)/2; }
 var MOM_PER=[0.02,0.03,0.04,0.05,0.06,0.06], MOM_CAP=[1.25,1.4,1.7,2.1,2.5,99]; // Rampage and Parade Royale (today's table, linear to the cap)
 /* Power with shrinking returns (owner, 30 Nov: 1C, "each stack gives less than the last"; the Q29 caps brief). The story
    (building floors, the city, the ending, free roam; never Rampage or a match, which keep today's numbers): a profession's
@@ -2752,10 +2758,10 @@ function updateOneBoss(b,dt){
     var tx=hd.x+Math.cos(ang)*R, ty=hd.y+Math.sin(ang)*R;
     dx=tx-b.x; dy=ty-b.y; d=Math.hypot(dx,dy)||1; sp=Math.min(d/dt,340);
     b.x+=dx/d*sp*dt; b.y+=dy/d*sp*dt; b.heading=Math.atan2(hd.y-b.y,hd.x-b.x);
-    var sx=hd.x-b.spot.x, sy=hd.y-b.spot.y, sd=Math.hypot(sx,sy)||1, ss=Math.min(sd/dt,115);
-    b.spot.x+=sx/sd*ss*dt; b.spot.y+=sy/sd*ss*dt;
+    var sx=hd.x-b.spot.x, sy=hd.y-b.spot.y, sd=Math.hypot(sx,sy)||1, ss=Math.min(sd/dt,115), lost=invisAll(); // INVISIBLE: the guns lose you and hold
+    if(!lost){ b.spot.x+=sx/sd*ss*dt; b.spot.y+=sy/sd*ss*dt; }
     b.fireT=(b.fireT||0)-dt;
-    if(b.fireT<=0){ b.fireT=0.09; Snd.play('shot',b.x,b.y,12); for(i=0;i<2;i++){ var a=Math.random()*TAU, r=Math.random()*60; bossImpact(b.spot.x+Math.cos(a)*r,b.spot.y+Math.sin(a)*r); } }
+    if(b.fireT<=0&&!lost){ b.fireT=0.09; Snd.play('shot',b.x,b.y,12); for(i=0;i<2;i++){ var a=Math.random()*TAU, r=Math.random()*60; bossImpact(b.spot.x+Math.cos(a)*r,b.spot.y+Math.sin(a)*r); } }
     if(b.t>(b.strafeT||(b.cycle===0?5:7))){ b.state='drop'; b.t=0; if(!b.campaign) b.strafeT=5+Math.random()*4; }
   } else if(b.state==='drop'){
     b.heading+=dt*0.5;
@@ -3353,8 +3359,8 @@ function drawCombos(){ if(G.match||!fusedCount()) return; var hd=G.head, i, k, s
   if(C||G.segs.length&&G.segs[0].fuseT>0||G.cmbShock){ var c0=C||COMBOS[(G.cmbShock&&G.cmbShock.c)||'bonfire'], lo=R2?Math.max(0,R2.last-14):0, hi=R2?R2.last:Math.min(G.segs.length-1,14);
     if(!R2){ lo=0; hi=-1; for(i=0;i<G.segs.length&&i<400;i++) if(G.segs[i].fuseT>0) hi=i; lo=Math.max(0,hi-16); }
     for(i=lo;i<=hi&&i<G.segs.length;i++){ s=G.segs[i]; if(!(s.fuseT>0)) continue; var al=Math.min(1,s.fuseT/0.5);
-      ctx.globalAlpha=0.55*al; ctx.fillStyle=c0.col[0]; ctx.beginPath(); ctx.arc(s.x,s.y,SEG_R+3,0,TAU); ctx.fill();
-      ctx.globalAlpha=0.9*al; ctx.strokeStyle=c0.col[1]; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(s.x,s.y,SEG_R+4+3*(1-al),0,TAU); ctx.stroke(); }
+      ctx.globalAlpha=0.55*al; ctx.fillStyle=c0.col[0]; ctx.beginPath(); ctx.arc(s.x,s.y,segDrawR()+3,0,TAU); ctx.fill();
+      ctx.globalAlpha=0.9*al; ctx.strokeStyle=c0.col[1]; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(s.x,s.y,segDrawR()+4+3*(1-al),0,TAU); ctx.stroke(); }
     ctx.globalAlpha=1;
     var sh=G.cmbShock; if(sh){ var u=sh.t/0.5, cc=COMBOS[sh.c]; ctx.globalAlpha=1-u; ctx.strokeStyle=cc.col[0]; ctx.lineWidth=5*(1-u)+1; ctx.beginPath(); ctx.arc(hd.x,hd.y,hd.r+10+90*u,0,TAU); ctx.stroke();
       ctx.strokeStyle=cc.col[1]; ctx.lineWidth=3*(1-u)+1; ctx.beginPath(); ctx.arc(hd.x,hd.y,hd.r+4+60*u,0,TAU); ctx.stroke(); ctx.globalAlpha=1; } }
@@ -3474,8 +3480,9 @@ function drawSerum(){
    One look, one job (owner, 30 Nov: 1A, "if it's not clear to us the player has no chance"): a heart's power is rolled
    when it drops (it.pick) and its roulette spins inside the heart, landing on that power once the head comes within
    ITEM_SEE; taking it is a choice, so the power lands at once (no strip). A golden brain sits on a card (a pick); the
-   serum wears a cross (a heal) and/or a card (a pick); people within ITEM_SEE wear the badge of the power eating them
-   gives (updateTags, drawTag). Parade Royale keeps all of it as it was (src/royale/items.js rolls at pickup). */
+   serum wears a cross (a heal) and/or a card (a pick). The badges people wore over their heads within ITEM_SEE went in the
+   1 Dec playtest ("it doesn't mean anything to a user who just wants to eat them all"). Parade Royale keeps all of it as it
+   was (src/royale/items.js rolls at pickup). */
 /* t is Rampage and free roam; story is the campaign floors and the 25:00 city (owner, 19 Oct: "they all last too long").
    A story floor is short and has one heart, so a power is a burst, not a stretch of the floor; c is the timer chip's colour. */
 var ITEM_LIFE=45, ITEM_R=16, ITEM_SEE=130, ITEM_LAND=0.55, ITEM_SPIN=9, POWERS=[
@@ -3485,6 +3492,17 @@ var ITEM_LIFE=45, ITEM_R=16, ITEM_SEE=130, ITEM_LAND=0.55, ITEM_SPIN=9, POWERS=[
   {id:'invis',name:'INVISIBLE',line:'They can\'t see you.',t:30,story:10,c:'#78c7e8'},
   {id:'lunch',name:'LUNCH BELL',line:'Dinner\'s served. They come to you.',t:12,story:8,c:'#f2b134'}];
 function fxOn(id){ return !!(G&&G.fx&&G.fx[id]>0); }
+/* INVISIBLE hides the whole line (owner, 1 Dec playtest): the head, every zombie of the line and the strays go see-through
+   (drawn at INVIS_A), and nobody aims at any of them while it lasts. People already lose you (powerAI, pickTarget); on top
+   of that whatever was told at you is called off and the bosses lose you too (invisCalm; the hunter, the mini bosses and
+   the gunship check invisAll). A match keeps its INVISIBLE as it was. */
+var INVIS_A=0.35;
+function invisAll(){ return fxOn('invis')&&!G.match; }
+function invisCalm(){
+  var i, h; for(i=0;i<G.humans.length;i++){ h=G.humans[i]; h.bigAsk=-1; h.throwAsk=-9; h.aimT=0;
+    if(h.tell||h.chg>0||h.fs==='tele'||h.fs==='spray'||h.fsAt>0) beatCancel(h); }
+  ORCH_ROUNDS.length=0; var O=G.orch; if(O){ O.lane=null; if(O.op&&!O.op.done){ if(O.op.k&&O.op.k.orch&&O.op.k.orch.role==='porter') O.op.k.orch=null; O.op.done=true; O.op.off=true; O.op=null; } }
+}
 function powerT(p){ return G.mode!=='rampage'&&G.phase!=='free'?p.story:p.t; }
 /* The power running now (the most time left), for the timer chip: {p, left, f} or null. */
 function activePower(){ var best=null; if(!G||!G.fx) return null; for(var i=0;i<POWERS.length;i++){ var p=POWERS[i], left=G.fx[p.id]; if(left>0&&(!best||left>best.left)) best={p:p,left:left,f:Math.min(1,left/((G.fxMax&&G.fxMax[p.id])||powerT(p)))}; } return best; }
@@ -3660,27 +3678,6 @@ function drawHeartPower(it,x,y,beat){
 function drawPickCard(x,y,k){
   ctx.save(); ctx.translate(x,y); ctx.rotate(-0.16); ctx.scale(k,k); ctx.fillStyle='#faefdc'; ctx.strokeStyle='#171923'; ctx.lineWidth=2.4; rr(-14,-18,28,36,6); ctx.fill(); ctx.stroke();
   ctx.strokeStyle='#ffc65a'; ctx.lineWidth=1.5; rr(-10.5,-14.5,21,29,4); ctx.stroke(); ctx.restore();
-}
-/* People wear their power (1A): within ITEM_SEE of the head a small badge pops over each one's head, the badge of what
-   eating them gives in its colour. h.tagK eases in and out; nothing is kept or drawn for anyone further off, nor in a match. */
-function updateTags(dt){
-  var hd=G.head, i, h; if(!hd) return; var r2=ITEM_SEE*ITEM_SEE;
-  for(i=0;i<G.humans.length;i++){ h=G.humans[i]; var dx=h.x-hd.x, dy=h.y-hd.y, near=!h.dead&&dx*dx+dy*dy<r2&&!!ABIL[h.ty.ab];
-    if(near) h.tagK=Math.min(1,(h.tagK||0)+dt*6); else if(h.tagK) h.tagK=Math.max(0,h.tagK-dt*4); }
-}
-/* One cached stamp a power (like the mob's sprite stamps): a bone disc ringed in the power's colour with a tail, its badge inside. */
-var TAG_STAMPS={}, TAG_W=26, TAG_H=32;
-function tagStamp(ab){
-  var cv=TAG_STAMPS[ab]; if(cv) return cv; cv=document.createElement('canvas'); cv.width=TAG_W*3; cv.height=TAG_H*3; var g=cv.getContext&&cv.getContext('2d'); TAG_STAMPS[ab]=cv; if(!g) return cv;
-  var was=ctx; ctx=g; g.scale(3,3); var x=TAG_W/2, y=12;
-  g.fillStyle='#fff0ca'; g.strokeStyle='#171923'; g.lineWidth=1.8; g.beginPath(); g.arc(x,y,10,0,TAU); g.fill(); g.stroke();
-  g.beginPath(); g.moveTo(x-3,y+8.6); g.lineTo(x,y+13); g.lineTo(x+3,y+8.6); g.fill(); g.stroke(); g.fillRect(x-3.4,y+6.5,6.8,2.8);
-  g.strokeStyle=ABIL[ab].color; g.lineWidth=1.6; g.beginPath(); g.arc(x,y,8,0,TAU); g.stroke();
-  Art.draw(ab,x,y,13); ctx=was; return cv;
-}
-function drawTag(h){
-  var k=h.tagK; if(!(k>0)||!ABIL[h.ty.ab]) return; var s=k<1&&!calm()?0.4+0.6*k+0.25*Math.sin(k*Math.PI):1, x=h.x-(h.mk?6:0), y=h.y-peopleR(h)-14-(h.key?20:0);
-  ctx.save(); ctx.globalAlpha*=Math.min(1,k*1.5); ctx.drawImage(tagStamp(h.ty.ab),x-TAG_W/2*s,y-12*s,TAG_W*s,TAG_H*s); ctx.restore();
 }
 
 /* ---------- goliath ---------- */
@@ -4049,7 +4046,9 @@ function updateOneMini(m,dt){
   var mfz=hazardAt(F,m.x,m.y,m.r); if(mfz&&mfz.kind==='fire'&&mfz.mine){ hitMini(m,(sk('fire')>=2?16:10)*dt); if(Math.random()<dt*10) spawnParts(m.x,m.y-m.r*0.5,1,['#ff8c1a','#ffd34d']); if(m.dead) return; } // your fire trail burns it
   if(d<m.r+hd.r+4&&m.biteT<=0&&m.room&&m.state==='stun'){ mgrCrunch(m); if(m.dead) return; }
   else if(d<m.r+hd.r+4&&m.biteT<=0){ m.biteT=0.35; G.chomp=0.2; Snd.play('bite',m.x,m.y); Haptic.tap(25); spawnParts(m.x+dx/d*m.r,m.y+dy/d*m.r,4,['#b3202b']); hitMini(m,4); if(m.dead) return; }
-  if(!m.awake&&miniInvaded(m)){ m.awake=true; }
+  var lost=invisAll()&&!(m.room&&mgrBusy(m)&&!(m.state==='windup'&&m.sub==='charge')); // INVISIBLE: he loses you (a dash, a stun or a stagger plays out; a told charge is called off)
+  if(lost){ if(m.room&&m.state==='windup'&&m.sub==='charge'){ m.lane=null; m.sub=''; } if(m.awake||m.state==='windup'||m.state==='chase'){ m.awake=false; m.state='home'; m.t=0; } }
+  if(!m.awake&&!lost&&miniInvaded(m)){ m.awake=true; }
   if(m.awake&&!m.seen){ m.seen=true; Snd.boss(m.kind,'call',m.x,m.y); }
   if(m.awake&&dPost>520&&!miniInvaded(m)&&m.state!=='windup'&&!(m.room&&mgrBusy(m))){ m.awake=false; m.state='home'; }
   if(m.room&&mgrFight(m,dt)){ shoveHumans(m); blockHead(m); return; } // the tell, the charge, a window, a stagger
@@ -4475,11 +4474,13 @@ function updateHunter(dt){
   hn.swarmed=near.length>=12;
   if(hn.swarmed) hn.swarm+=dt; else hn.swarm=Math.max(0,hn.swarm-dt*0.5);
   if(hn.state!=='stagger'&&hn.swarm>=1.5&&hn.staggerCd<=0) staggerHunter(hn,near);
+  var lost=invisAll(); if(lost&&(hn.state==='windup'||hn.state==='attack')){ hn.state='recover'; hn.t=0; hn.dur=0.5; hn.sub=''; } // INVISIBLE: he loses you mid-swing
   switch(hn.state){
     case 'enter': case 'stagger': case 'recover':
       if(hn.t>=hn.dur){ hn.state='chase'; hn.t=0; hn.sub=''; }
       break;
     case 'chase':
+      if(lost){ hn.face=hn.h=hn.h+Math.sin(hn.t*1.7)*0.9*dt; break; } // looking round for you, standing still
       // on a room floor with the head in another room, the next door on the route (the long chain's lobby door is off to the side)
       var htg=hn.city&&G.F.nav&&lineBlocked(F,hn.x,hn.y,hd.x,hd.y)?cityWaypoint(F,hn.x,hn.y,hd.x,hd.y,hn):(F.layout&&F.doors&&F.doors.length&&roomAt(F,hn.x,hn.y)!==roomAt(F,hd.x,hd.y))?nextWaypoint(F,hn.x,hn.y,hd.x,hd.y,hn.r):hd; steerHunter(hn,htg.x,htg.y,dt,turn); hn.face=hn.h; sp=hunterSpeed(hn);
       if(hn.kind==='paladin'){
@@ -6242,6 +6243,7 @@ function loadStage(idx,head){
   var ct=camTarget(); G.cam.x=ct.x; G.cam.y=ct.y;
   G.st=stats();
   for(var k=0;k<Math.min(sd.want,12);k++) spawnHuman(true);
+  if(sd.lone) makeLone(sd.lone);
   if(!sd.endless) spawnNestGunners(0);
   enemiesLoad(idx); // a new enemy's set piece on its own floor (36b-enemies.js)
   G.keyPasses=0;
@@ -6252,6 +6254,21 @@ function loadStage(idx,head){
     if(best){ best.key=true; best.runner=false; }
   }
   rhythmStart(sd); // a floor with STAGES[].beat fights to the music (35-rhythm.js); every other floor stops the clock
+}
+/* One armed person on a quiet floor (owner, 30 Nov: Reception gets one guard, so the first floor stays a place to learn):
+   STAGES[].lone names him. He is never in the cast, so the refill never brings a second one (heat's blend still brings the
+   next floor's guards, as it always has), and he takes one of the floor's places, so want is unchanged: the floor is peopled
+   as before and the civilian farthest from the head (from a profession with someone else on the floor, so no role goes)
+   puts on the uniform. That draws no random numbers, so everything seeded after the floor's spawn plays out as it did. */
+function makeLone(id){
+  var hd=G.head, ty=PROF[id], best=null, bd=-1, n={}, i, h;
+  for(i=0;i<G.humans.length;i++){ h=G.humans[i]; n[h.id]=(n[h.id]||0)+1; }
+  for(var pass=0;pass<2&&!best;pass++) for(i=0;i<G.humans.length;i++){ h=G.humans[i]; if(h.ty.hostile||h.key||h.foe||h.nest||(!pass&&n[h.id]<2)) continue;
+    var d=Math.hypot(h.x-hd.x,h.y-hd.y); if(d>bd){ bd=d; best=h; } }
+  if(!best) return null;
+  var was=best.ty, f=ROLE_FLAGS[was.role], k; if(f) for(k in f) if(k!=='runner'&&k!=='thrower'&&k!=='brave') best[k]=false; // his old job goes; the three every person rolls stay as rolled
+  best.id=id; best.ty=ty; best.ft=best.ft/(was.fire||1)*(ty.fire||1); best.armor=ty.armor||0; if(ty.cap) best.hair=ty.cap;
+  applyRole(best); return best;
 }
 function castWeight(sd,id){
   var w=sd.cast[id]||0;
@@ -6705,6 +6722,7 @@ function onBeat(n){
   var B=rhythmCfg(), R=G.rhythm, q=waveQ(n), ph=wavePhase(n), i, h, best, bw;
   if(ph!==R.phase){ if(ph==='rest') enterRest(); else enterPress(); }
   if(ph==='rest'&&!R.realigned&&q>=B.press+2) realignBar(n);
+  if(invisAll()) return; // nobody can see the line: no plan, no tell (the waves and the music go on)
   orchBeat(n,q,ph); // the commander gives out the parts (35b-orchestra.js)
   if(ph!=='press') return;
   if(q===B.press-2){ // the volley: everyone on screen, told two beats out, landing on the downbeat that starts the breather
@@ -6744,6 +6762,7 @@ function beatBigTurn(n,q){
 }
 function onOffBeat(n){ // n+0.5 just landed
   var B=rhythmCfg(), R=G.rhythm, q=waveQ(n), i, h;
+  if(invisAll()) return;
   orchOffBeat(n); // the crossfire (35b-orchestra.js)
   if(wavePhase(n)!=='press'||q+B.tell>B.press-2) return;
   var best=null; // one throw an off-beat: whoever has been asking longest
@@ -6756,6 +6775,7 @@ function updateRhythm(dt){
   if(!rhythmOn()) return;
   beatTick(dt); beatTrack(dt); beatGraze();
   var R=G.rhythm, n=Math.floor(Beat.t), i, h;
+  if(invisAll()) invisCalm(); // INVISIBLE: whatever was told at you is called off before it can land (23-pickups.js)
   // tells that land this frame fire first, so a beat's shot and the next beat's tell can share a frame
   for(i=0;i<G.humans.length;i++){ h=G.humans[i]; if(!h.tell) continue;
     if(h.dead||h.stunT>0||h.gLook>0||h.bileT>0){ beatCancel(h); continue; } // a stunned, slimed or frozen (Goliath's ring, 23b-goliath.js) shooter loses the shot
@@ -6796,7 +6816,7 @@ function cutsLine(cause){ if(NO_CUT.indexOf(cause)>=0) return false; if(cause===
 /* ---- drawing ---- */
 function drawRhythm(){
   if(!rhythmOn()) return;
-  var i, h, T, p, w, R=G.rhythm, B=rhythmCfg(), rest=R.phase==='rest';
+  var i, h, T, p, w; // no reload pip over the guns in a breather any more (owner, 1 Dec playtest: "doesn't mean anything"); the music's rest says it
   for(i=0;i<G.humans.length;i++){ h=G.humans[i]; if(h.dead) continue; T=h.tell;
     if(T&&T.foe) continue; // a set piece's big attack draws its own tell (36b-enemies.js)
     if(T&&T.kind==='fireline'){ p=Math.max(0,Math.min(1,(Beat.t-T.from)/Math.max(0.01,T.at-T.from)));
@@ -6820,11 +6840,6 @@ function drawRhythm(){
       if(T.kind==='volley'){ ctx.strokeStyle='rgba(255,90,90,'+(0.5+0.4*p)+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(h.x,h.y,16+10*(1-p),0,TAU); ctx.stroke(); }
       if(!beatInView(h.x,h.y)) beatEdgeMark(h.x,h.y,x2,y2,p);
       ctx.restore(); }
-    else if(rest&&beatGunner(h)&&beatNear(h.x,h.y)){ // the breather: every gun reloading, a pip that fills by the next wave
-      var f=Math.max(0.02,Math.min(1,(waveQ(Math.floor(Beat.t))-B.press+(Beat.t%1))/(B.cycle-B.press))), y=h.y-27;
-      ctx.fillStyle='rgba(15,13,20,0.75)'; ctx.beginPath(); ctx.arc(h.x,y,8.5,0,TAU); ctx.fill();
-      ctx.strokeStyle='rgba(239,231,210,0.25)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(h.x,y,5.5,0,TAU); ctx.stroke();
-      ctx.strokeStyle='#f2b134'; ctx.beginPath(); ctx.arc(h.x,y,5.5,-Math.PI/2,-Math.PI/2+TAU*f); ctx.stroke(); }
   }
   var P=G.pops; if(P) for(i=P.length-1;i>=0;i--){ var o=P[i]; o.t+=G.dtReal||0.016; if(o.t>0.35){ P.splice(i,1); continue; } var u=o.t/0.35;
     ctx.strokeStyle='rgba(255,230,102,'+(1-u).toFixed(3)+')'; ctx.lineWidth=3*(1-u)+1; ctx.beginPath(); ctx.arc(o.x,o.y,5+16*u,0,TAU); ctx.stroke(); }
@@ -7058,6 +7073,7 @@ function orchShut(op){
   if(inn(hd.x,hd.y,hd.r+4)) return; // never on the head
   for(i=0;i<G.humans.length;i++) if(!G.humans[i].dead&&inn(G.humans[i].x,G.humans[i].y,HUMAN_R)) return;
   var ms=G.minis||[]; for(i=0;i<ms.length;i++) if(!ms[i].dead&&inn(ms[i].x,ms[i].y,ms[i].r||20)) return;
+  if(G.giant&&inn(G.giant.x,G.giant.y,G.giant.r||20)) return; // nor on Goliath at your heel (23b-goliath.js): shut on his body he stood pinned behind it
   var nx=d.nx, ny=d.ny, hs=(hd.x-d.cx)*nx+(hd.y-d.cy)*ny>=0?1:-1, cut=-1;
   for(i=0;i<G.segs.length;i++){ s=G.segs[i]; if(inn(s.x,s.y,SEG_R)||((s.x-d.cx)*nx+(s.y-d.cy)*ny)*hs<0){ cut=i; break; } }
   if(cut<0) return; // the line is through: nothing to shut on
@@ -7620,8 +7636,8 @@ function drawSwipes(){ var w=G.swipes; if(!w) return; for(var i=w.length-1;i>=0;
 /* A flung stray in the air: shadow on the floor, body lifted, a little bigger near the top of the arc, and a trail. */
 function drawFlying(sy,o){
   var FH=sy.flyH||40, p=1-sy.flyT/(sy.flyDur||0.6), z=Math.sin(Math.PI*Math.min(1,p))*FH, sc=1+z/170, sp=Math.hypot(sy.fvx,sy.fvy)||1;
-  ctx.fillStyle='rgba(0,0,0,'+(0.35-0.2*z/FH)+')'; ctx.beginPath(); ctx.ellipse(sy.x,sy.y+4,SEG_R*(1-0.35*z/FH),SEG_R*0.55*(1-0.35*z/FH),0,0,TAU); ctx.fill();
-  for(var k=1;k<=3;k++){ var bx=sy.x-sy.fvx/sp*k*12, by=sy.y-sy.fvy/sp*k*12-z+k*4; ctx.fillStyle='rgba(143,209,79,'+(0.3-k*0.08)+')'; ctx.beginPath(); ctx.arc(bx,by,SEG_R*(1-k*0.18),0,TAU); ctx.fill(); }
+  ctx.fillStyle='rgba(0,0,0,'+(0.35-0.2*z/FH)+')'; ctx.beginPath(); ctx.ellipse(sy.x,sy.y+4,o.r*(1-0.35*z/FH),o.r*0.55*(1-0.35*z/FH),0,0,TAU); ctx.fill();
+  for(var k=1;k<=3;k++){ var bx=sy.x-sy.fvx/sp*k*12, by=sy.y-sy.fvy/sp*k*12-z+k*4; ctx.fillStyle='rgba(143,209,79,'+(0.3-k*0.08)+')'; ctx.beginPath(); ctx.arc(bx,by,o.r*(1-k*0.18),0,TAU); ctx.fill(); }
   ctx.save(); ctx.translate(sy.x,sy.y-z); ctx.scale(sc,sc); drawCharCached(0,0,sy.h,o); ctx.restore();
 }
 function throwItem(h){
@@ -8101,7 +8117,7 @@ function enemiesUpdate(dt){
   if(G.eff) G.eff.foes=foeN(); // kept live: eating a member makes no room for anyone else (35-heat.js computeEff sets it too)
   if(!Q||!Q.length) return;
   for(i=0;i<Q.length;i++){ S=Q[i]; if(S.done) continue; if(S.kind==='riot'&&!riotMembers(S).length){ S.done=true; continue; } any=true; }
-  if(!any||!rhythmOn()) return; // every building floor is on the beat; a set piece off it holds still
+  if(!any||!rhythmOn()||invisAll()) return; // every building floor is on the beat; a set piece off it holds still, and so does one that cannot see you (INVISIBLE)
   var n=Math.floor(Beat.t);
   for(i=0;i<Q.length;i++){ S=Q[i]; if(S.done) continue; if(S.kind==='riot') riotUpdate(S,dt,n); else spinUpdate(S,dt); }
 }
@@ -9920,7 +9936,7 @@ function update(dt){
   if(G.sd.endless) spawnNestGunners(dt);
   forPlayers(function(P){ if(P.alive){ updateFences(dt); updateSkills(dt); } }); updateCombos(dt); if(G.shockDue&&cueHalf()){ shockBurst(G.shockDue); G.shockDue=0; } // Shockwave on the half beat after the hit
   updateBoss(dt); updateHunter(dt); if(G.match){ bindPlayer(G.me); royaleMinute(); } else if(G.mode==='rampage') updateRampage(dt); updateMini(dt);
-  if(!G.match){ updateBadges(); updateAssist(dt); updateItems(dt); updateTags(dt); } updateSkinFx(dt); if(state!=='play'&&!(G.match&&(state==='pause'||state==='ad'))) return; // a paused host keeps the match running
+  if(!G.match){ updateBadges(); updateAssist(dt); updateItems(dt); if(invisAll()) invisCalm(); } updateSkinFx(dt); if(state!=='play'&&!(G.match&&(state==='pause'||state==='ad'))) return; // a paused host keeps the match running
   forPlayers(function(P){ if(!P.alive) return; var hd=G.head; for(var i=F.traps.length-1;i>=0;i--){ var tp=F.traps[i]; if(Math.hypot(hd.x-tp.x,hd.y-tp.y)<16+hd.r*0.5){ G.stun=Math.max(G.stun,1.4); var lost=Math.min(4,G.segs.length); for(var q=0;q<lost;q++) removeSeg(G.segs.length-1,'trap'); Snd.play('trap'); addFloat(hd.x,hd.y-40,'TRAPPED! '+(lost?lost+' picked off':''),'#ffffff',16); /* a white outlined word, never red on the red caps (Q29 bug 14) */ spawnParts(tp.x,tp.y,8,['#8a9099']); F.traps.splice(i,1); } } });
 
   updateBoardroom(dt);
@@ -10943,7 +10959,6 @@ function draw(){
     if(h.btnT>0){ ctx.fillStyle='rgba(20,18,26,0.7)'; ctx.fillRect(h.x-14,h.y-26,28,5); ctx.fillStyle='#ff5a66'; ctx.fillRect(h.x-14,h.y-26,28*Math.min(1,h.btnT/0.6),5); }
     if(h.key){ Art.draw('key',h.x,h.y-25+Math.sin(G.t*4)*3,21); }
     if(h.callT>0){ ctx.font='22px Bangers,Impact,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='#14121a'; ctx.fillStyle='#f2b134'; ctx.strokeText('!',h.x+9,h.y-HUMAN_R-4); ctx.fillText('!',h.x+9,h.y-HUMAN_R-4); } // waved through a held door (7B)
-    if(!G.match) drawTag(h); // the badge of the power they give, within ITEM_SEE (23-pickups.js)
     drawMark(h); // '!' spotted you, '?' lost you, '!!' acting (36c-people.js)
     if(h.stunT>0){ Art.draw('stun',h.x+Math.cos(G.t*6)*10,h.y-20,18); }
     if(h.chg>0){ var cl=0.4+0.5*(1-h.chg/1.1), rx2=h.x+Math.cos(h.aimA)*h.ty.range, ry2=h.y+Math.sin(h.aimA)*h.ty.range; ctx.strokeStyle='rgba(143,216,255,'+(cl*0.5)+')'; ctx.lineWidth=10; ctx.beginPath(); ctx.moveTo(h.x,h.y); ctx.lineTo(rx2,ry2); ctx.stroke(); ctx.strokeStyle='rgba(230,250,255,'+cl+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(h.x,h.y); ctx.lineTo(rx2,ry2); ctx.stroke(); ctx.fillStyle='rgba(143,216,255,'+cl+')'; ctx.beginPath(); ctx.arc(h.x+Math.cos(h.aimA)*18,h.y+Math.sin(h.aimA)*18,5+4*(1-h.chg/1.1),0,TAU); ctx.fill(); }
@@ -10963,24 +10978,29 @@ function draw(){
     else if(o.kind==='grenade'){ ctx.fillStyle='rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(o.x,o.y+4,7,4,0,0,TAU); ctx.fill(); var gy=o.y-o.hgt*46; ctx.fillStyle='#3f5a2a'; ctx.strokeStyle='#14121a'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(o.x,gy,6+o.hgt*2,0,TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle=o.landed&&Math.sin(G.t*40)>0?'#ff4b4b':'#8a9099'; ctx.fillRect(o.x-2,gy-10,4,5); }
   }
 
+  var DR=segDrawR(), INV=invisAll(); // the horde drawn about the head's size (16-stats.js); INVISIBLE: the whole line and the strays see-through, as the head (23-pickups.js)
   var drawMobOf=function(){ var SKF=skinId()==='zombie'?null:skinId(), TSK=curTone().skin, TKEY=toneKey(), i; // the bound player's look
+  if(INV) ctx.globalAlpha=INVIS_A;
   for(i=G.segs.length-1;i>=0;i--){
     var s=G.segs[i];
     if(s.x<vx0||s.x>vx1||s.y<vy0||s.y>vy1) continue;
     var help=s.helpT>0, ang=s.tang+(help?0:Math.sin(G.t*2+s.ph)*0.35), jx=G.surgeTell>0?(Math.random()-0.5)*3:0, jy=G.surgeTell>0?(Math.random()-0.5)*3:0;
-    drawCharCached(s.x+jx,s.y+jy,ang,{r:SEG_R,body:s.ty.color,skin:TSK,tone:TKEY,feat:SKF,hair:s.hair,zombie:true,moving:s.moving,phase:G.walk*0.8+s.ph,icon:i<120?s.ty.icon:null,lod:i<160?0:1,helmet:s.hp>1,brace:help});
-    if(s.hitFx>0){ ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(s.x+jx,s.y+jy,SEG_R+1,0,TAU); ctx.fill(); } // hit: a frame or two of white
+    drawCharCached(s.x+jx,s.y+jy,ang,{r:DR,body:s.ty.color,skin:TSK,tone:TKEY,feat:SKF,hair:s.hair,zombie:true,moving:s.moving,phase:G.walk*0.8+s.ph,icon:i<120?s.ty.icon:null,lod:i<160?0:1,helmet:s.hp>1,brace:help});
+    if(s.hitFx>0){ ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(s.x+jx,s.y+jy,DR+1,0,TAU); ctx.fill(); } // hit: a frame or two of white
   }
+  ctx.globalAlpha=1;
   };
   if(G.match) forPlayers(function(P){ if(P.alive) drawMobOf(); }); else drawMobOf();
   drawGiantTop(); // the ground-slam Goliath steps over the line; your head stays on top of him (23b-goliath.js)
 
-  for(i=0;i<G.strays.length;i++){ var sy=G.strays[i]; if(sy.dead||sy.x<vx0||sy.x>vx1||sy.y<vy0||sy.y>vy1) continue; var sp2=0.5+0.5*Math.sin(G.t*(sy.docile?2.2:5)+sy.ph), mad=sy.rageT>0, tell=sy.tellT>0, flick=tell&&Math.sin(G.t*40)>0, sxj=tell?(Math.random()-0.5)*4:0, syj=tell?(Math.random()-0.5)*4:0, rc=(mad||flick||sy.hostile)?'255,90,102':'143,209,79'; /* a ghost's summons glow red, never "yours" */ if(!(sy.flyT>0)){ ctx.fillStyle='rgba('+rc+','+(0.12+0.16*sp2)+')'; ctx.beginPath(); ctx.arc(sy.x+sxj,sy.y+syj,SEG_R+10,0,TAU); ctx.fill(); ctx.strokeStyle='rgba('+rc+','+(0.5+0.4*sp2)+')'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(sy.x+sxj,sy.y+syj,SEG_R+6,0,TAU); ctx.stroke(); } var syo={r:SEG_R,body:sy.ty.color,skin:TSK,tone:TKEY,feat:SKF,hair:sy.hair,zombie:true,moving:sy.moving,phase:sy.walk,icon:sy.ty.icon,lod:0,outline:mad?'#b3202b':'#2f5a1a',push:mad}; if(sy.flyT>0) drawFlying(sy,syo); else drawCharCached(sy.x+sxj,sy.y+syj,sy.h,syo); if(sy.hitFx>0){ ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(sy.x+sxj,sy.y+syj,SEG_R+1,0,TAU); ctx.fill(); } }
+  if(INV) ctx.globalAlpha=INVIS_A;
+  for(i=0;i<G.strays.length;i++){ var sy=G.strays[i]; if(sy.dead||sy.x<vx0||sy.x>vx1||sy.y<vy0||sy.y>vy1) continue; var sp2=0.5+0.5*Math.sin(G.t*(sy.docile?2.2:5)+sy.ph), mad=sy.rageT>0, tell=sy.tellT>0, flick=tell&&Math.sin(G.t*40)>0, sxj=tell?(Math.random()-0.5)*4:0, syj=tell?(Math.random()-0.5)*4:0, rc=(mad||flick||sy.hostile)?'255,90,102':'143,209,79'; /* a ghost's summons glow red, never "yours" */ if(!(sy.flyT>0)){ ctx.fillStyle='rgba('+rc+','+(0.12+0.16*sp2)+')'; ctx.beginPath(); ctx.arc(sy.x+sxj,sy.y+syj,DR+10,0,TAU); ctx.fill(); ctx.strokeStyle='rgba('+rc+','+(0.5+0.4*sp2)+')'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(sy.x+sxj,sy.y+syj,DR+6,0,TAU); ctx.stroke(); } var syo={r:DR,body:sy.ty.color,skin:TSK,tone:TKEY,feat:SKF,hair:sy.hair,zombie:true,moving:sy.moving,phase:sy.walk,icon:sy.ty.icon,lod:0,outline:mad?'#b3202b':'#2f5a1a',push:mad}; if(sy.flyT>0) drawFlying(sy,syo); else drawCharCached(sy.x+sxj,sy.y+syj,sy.h,syo); if(sy.hitFx>0){ ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(sy.x+sxj,sy.y+syj,DR+1,0,TAU); ctx.fill(); } }
+  ctx.globalAlpha=1;
   var drawHeadA=function(){ var hd=G.head;
   if(G.inv>0){ ctx.strokeStyle='rgba(239,231,210,'+(0.4+0.3*Math.sin(G.t*20))+')'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(hd.x,hd.y,hd.r+8,0,TAU); ctx.stroke(); }
   if(G.burnT>0){ ctx.save(); ctx.globalCompositeOperation='lighter'; var bg2=ctx.createRadialGradient(hd.x,hd.y,2,hd.x,hd.y,hd.r*2.4); bg2.addColorStop(0,'rgba(255,140,40,0.45)'); bg2.addColorStop(1,'rgba(255,60,0,0)'); ctx.fillStyle=bg2; ctx.beginPath(); ctx.arc(hd.x,hd.y,hd.r*2.4,0,TAU); ctx.fill(); ctx.restore(); }
-  if(G.ranksT>0){ var ra=Math.min(1,G.ranksT/0.4)*0.55; ctx.strokeStyle='rgba(143,209,79,'+ra+')'; ctx.lineWidth=3; ctx.setLineDash([8,6]); ctx.lineDashOffset=-G.t*30; ctx.beginPath(); ctx.arc(hd.x,hd.y,G.ranksR+SEG_R+4,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
-  if(fxOn('invis')) ctx.globalAlpha=0.35;
+  if(G.ranksT>0){ var ra=Math.min(1,G.ranksT/0.4)*0.55; ctx.strokeStyle='rgba(143,209,79,'+ra+')'; ctx.lineWidth=3; ctx.setLineDash([8,6]); ctx.lineDashOffset=-G.t*30; ctx.beginPath(); ctx.arc(hd.x,hd.y,G.ranksR+DR+4,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
+  if(fxOn('invis')) ctx.globalAlpha=INVIS_A;
   var sq=Math.max(0,(G.chainPop||0)/0.18); if(sq>0){ ctx.save(); ctx.translate(hd.x,hd.y); ctx.scale(1+0.12*sq,1-0.09*sq); ctx.translate(-hd.x,-hd.y); } // a squash on every bite
   drawPlayer(hd); if(sq>0) ctx.restore(); ctx.globalAlpha=1;
   drawLifeRing(hd);
