@@ -7371,7 +7371,7 @@ function beatAsk(h,wp,tg){
   h.lookA=Math.atan2(tg.y-h.y,tg.x-h.x); h.lookT=0.18;
   var lx=h.x, ly=h.y; if(h.nest&&!h.fled){ var la=Math.atan2(tg.y-h.y,tg.x-h.x); lx+=Math.cos(la)*NEST_CLEAR; ly+=Math.sin(la)*NEST_CLEAR; }
   if(lineBlocked(G.F,lx,ly,tg.x,tg.y)) return;
-  h.beatAsk=G.frameN; h.beatTg=tg; h.beatWp=wp;
+  h.beatAsk=G.frameN; h.beatTg=tg; h.beatWp=wp; aimAsked(h); // Q58: how long he has been asking (aimOverdue, 35d-aim.js)
 }
 /* Can this shooter take a turn now? hostileAI marks h.beatAsk each frame it has a target in range and in sight. */
 function beatReady(h,n){
@@ -7449,8 +7449,8 @@ function beatShotSpd(tg){ var B=rhythmCfg(), b=orchBspd(B); return beatStill(tg)
 /* A fan from the strong ones: a soldier's burst, security's later three-round burst and a nest MG's belt go out side by side,
    not down one line (the MG in three fans half a beat apart). */
 function beatFan(h,wp){
-  if(h.ty.kind==='gunner'&&!h.fled) return {n:5,spread:0.5,passes:Math.max(1,Math.round((wp.burst||5)/5))};
-  if(h.id==='soldier') return {n:wp.burst||3,spread:wp.burst>3?0.4:0.26,passes:1};
+  if(h.ty.kind==='gunner'&&!h.fled) return {n:5,spread:0.3,passes:Math.max(1,Math.round((wp.burst||5)/5))}; // Q58: the fans tighter (0.5, 0.4, 0.26 before), the middle on the head (35d-aim.js)
+  if(h.id==='soldier') return {n:wp.burst||3,spread:wp.burst>3?0.26:0.2,passes:1};
   if((wp.burst||1)>1) return {n:wp.burst,spread:0.2,passes:1}; // security's three-round burst: a tight fan, all at once
   return null;
 }
@@ -7478,7 +7478,7 @@ function tellBarrels(h,T){
   if(T.L0===undefined) return; var A=tellAngs(T,TELL_ANGS), k; T.ox=h.x; T.oy=h.y; T.bl=T.bl||[];
   for(k=0;k<A.length;k++) T.bl[k]=beatRay(h.x,h.y,A[k],T.L0,T.nc); T.bl.length=A.length;
   var mid=T.fan&&A.length%2?(A.length-1)>>1:T.fan?-1:0, c=mid>=0?T.bl[mid]:beatRay(h.x,h.y,T.a,T.L0,T.nc); // the middle barrel (a bracket's first is its middle)
-  T.aimL=Math.hypot(T.px-h.x,T.py-h.y); T.len=T.pierce?c:Math.min(c,T.aimL+AIM_PAST); }
+  T.aimL=Math.hypot(T.px-h.x,T.py-h.y); T.len=T.pierce?c:Math.min(c,T.aimL+AIM_PAST); T.am=T.a; } // am: the angle measured at (aimTrack, 35d-aim.js)
 function tellRefresh(h,T){ if(T.L0!==undefined&&(!T.bl||Math.abs(h.x-T.ox)+Math.abs(h.y-T.oy)>=3)) tellBarrels(h,T); }
 /* The tell's drawn length, barrel by barrel into TELL_LENS (the longest returned); TELL_EXT: one of them runs on to the head. */
 var TELL_LENS=[], TELL_EXT=false;
@@ -7530,18 +7530,19 @@ function beatTell(h,kind,at,tg,wp,deg){
     a=Math.atan2(G.head.y-h.y,G.head.x-h.x);
     h.tell={kind:kind,from:Beat.t,at:at,a:a,len:0,n:1,wp:null,spots:fireLineSpots(h,a)};
   } else {
-    var sol=beatSolve(h,tg,lead,spd,role), as=null; a=sol.a; if(kind!=='throw'&&!big&&!beatStill(tg)) a+=orchErr(); // a small error, smaller floor by floor (a standing head gets the bracket instead)
+    var lock=kind!=='throw'&&!big&&tg.kind==='head'&&aimOn(), sol=lock?aimLock(h,tg,spd,role):beatSolve(h,tg,lead,spd,role), as=null, err=0; a=sol.a; if(kind!=='throw'&&!big&&!beatStill(tg)){ err=orchErr(); a=lock?aimCap(h,tg,a+err):a+err; } // a small error, smaller floor by floor (a standing head gets the bracket instead); Q58: locked on to the head (aimLock, 35d-aim.js)
     if(kind!=='throw'&&!big&&!fan&&tg.kind==='head'){ // the bracket (beatStill): round a standing head, along a moving one's path
       if(beatStill(tg)){ var dd=Math.max(40,Math.hypot(tg.x-h.x,tg.y-h.y)), da=Math.atan(AIM_STILL_BR/dd), T1=G.rhythm.trk, ra=T1?T1.a:0, rt=(lead+dd/spd)*G.st.speed;
         as=[a,a-da,a+da]; for(var rk=0;rk<AIM_RESTART.length;rk++){ var rr=rt*AIM_RESTART[rk]; as.push(Math.atan2(tg.y+Math.sin(ra)*rr-h.y,tg.x+Math.cos(ra)*rr-h.x)); } } // and where it would be if it set off again the way it was going
-      else if(AIM_PATH){ var qx=sol.ox+(sol.px-sol.ox)*AIM_PATH, qy=sol.oy+(sol.py-sol.oy)*AIM_PATH; as=[a,Math.atan2(qy-h.y,qx-h.x)]; } }
+      else if(AIM_PATH){ var qx=sol.ox+(sol.px-sol.ox)*AIM_PATH, qy=sol.oy+(sol.py-sol.oy)*AIM_PATH; as=[a,Math.atan2(qy-h.y,qx-h.x)]; }
+      if(lock) aimBracket(as,a); } // Q58: every barrel of a bracket close round the head
     var ax=sol.px!==undefined?sol.px:tg.x, ay=sol.py!==undefined?sol.py:tg.y, aimL=Math.hypot(ax-h.x,ay-h.y); // Q32: the point it is aimed at
-    var nc=h.nest&&!h.fled?NEST_CLEAR:0; h.tell={kind:kind,from:Beat.t,at:at,a:a,len:beatRay(h.x,h.y,a,kind==='rail'||kind==='bolt'?L:Math.min(L,aimL+AIM_PAST),nc),n:kind==='throw'||big?1:fan?fan.passes:as?1:wp.burst||1,wp:wp,role:role,fan:fan,as:as,spd:spd,tg:tg,px:ax,py:ay,full:kind==='rail'||kind==='bolt'?0:beatRay(h.x,h.y,a,L,nc),nc:nc,br:kind==='throw'?6:B.br||5,L0:L,ox:h.x,oy:h.y,pierce:kind==='rail'||kind==='bolt'};
+    var nc=h.nest&&!h.fled?NEST_CLEAR:0; h.tell={kind:kind,from:Beat.t,at:at,a:a,len:beatRay(h.x,h.y,a,kind==='rail'||kind==='bolt'?L:Math.min(L,aimL+AIM_PAST),nc),n:kind==='throw'||big?1:fan?fan.passes:as?1:wp.burst||1,wp:wp,role:role,fan:fan,as:as,spd:spd,tg:tg,px:ax,py:ay,full:kind==='rail'||kind==='bolt'?0:beatRay(h.x,h.y,a,L,nc),nc:nc,br:kind==='throw'?6:B.br||5,L0:L,ox:h.x,oy:h.y,pierce:kind==='rail'||kind==='bolt',err:err};
     rankStep(h,h.tell,kind); // rank 3+: a second pass half a beat on; rank 4: a fan of three (36d-ranks.js)
     tellBarrels(h,h.tell); // after rankStep, which may make it a fan
   }
   h.lookA=h.face=a; h.lookT=0.3;
-  if(kind!=='throw'&&!big){ var land=Math.floor(at+1e-6), g=beatGap(h,wp), d0=h.beatDue; h.beatLast=land; h.beatDue=(d0===undefined||d0<land-1)?land+g:d0+g; } // held up more than a beat (out of sight, reloading): a fresh start, no banked shots
+  if(kind!=='throw'&&!big){ h.askFrom=undefined; var land=Math.floor(at+1e-6), g=beatGap(h,wp), d0=h.beatDue; h.beatLast=land; h.beatDue=(d0===undefined||d0<land-1)?land+g:d0+g; } // held up more than a beat (out of sight, reloading): a fresh start, no banked shots
   if(big) h.beatLast=Math.floor(at+1e-6);
   Snd.play('tell',h.x,h.y,deg!==undefined?deg:orchDeg(h,kind)); // each section on its own note in the key (35b-orchestra.js ORCH.deg)
 }
@@ -7570,8 +7571,9 @@ function beatFire(h){
       if(rf){ p.rifle=true; p.hits=0; }
       G.proj.push(p); G.rhythm.shots++; }
     if(T.follow&&T.n===1) rankFollow(h,T,a,b,wp,nest,n,F,rf,nb); // rank 3+: the same lines again half a beat on (36d-ranks.js)
-    if(nb>1&&!T.as&&!F) orchBurst(h,a,b,wp,nest); // the burst: the rest of the rounds down the same line, ORCH.roundGap apart (a fan: the fan again)
-    else if(F&&!T.as) orchFanBurst(h,a,b,wp,nest,F); // the horde ladder's extra rounds for a fan (Q49, 35b-orchestra.js): none without it
+    var hdT=T.tg&&T.tg.kind==='head'?(T.role||'lead'):false; // Q58: rounds at the head are re-aimed as they go (aimRound, 35d-aim.js)
+    if(nb>1&&!T.as&&!F) orchBurst(h,a,b,wp,nest,hdT); // the burst: the rest of the rounds down the same line, ORCH.roundGap apart (a fan: the fan again)
+    else if(F&&!T.as) orchFanBurst(h,a,b,wp,nest,F,hdT); // the horde ladder's extra rounds for a fan (Q49, 35b-orchestra.js): none without it
     Snd.play('shot',h.x,h.y,wp.dmg); Snd.human(h,'attack');
     fxParts(h.x+Math.cos(a)*16,h.y+Math.sin(a)*16,3,['#f2b134','#fff0ca'],0.5); }
   }
@@ -7630,11 +7632,12 @@ function onBeat(n){
   beatBigTurn(n,q);
   if(q+B.tell>B.press-2) return; // nothing new lands on the held beat before the volley
   var per=orchPer(B.perBeat)+(beatStillLong()?AIM_STILL_MORE:0); // a head that has stood still a beat draws everyone's fire
-  for(var s=0;s<per;s++){
+  for(var s=0;s<per+AIM.over;s++){ // Q58: past the floor's shots a beat, up to AIM.over more, only for a gun kept waiting AIM.late of his own reloads past ready (35d-aim.js)
     best=null; bw=1e9;
-    for(i=0;i<G.humans.length;i++){ h=G.humans[i]; if(!beatReady(h,n)) continue; var w=h.beatLast===undefined?-99:h.beatLast;
+    for(i=0;i<G.humans.length;i++){ h=G.humans[i]; if(!beatReady(h,n)) continue; var w=h.beatLast===undefined?-99:h.beatLast, od=aimOverdue(h,n);
+      if(s>=per&&od<AIM.late) continue;
       var sv=beatLand(h,n+B.tell); // the guard who can land it soonest goes first: the one ahead of you and close, not the one you have run past
-      if(sv<0) continue; w=sv; // one who cannot land it soon (you have run past him, or he is far) holds his shot
+      if(sv<0) continue; w=sv-od*100; // one who cannot land it soon (you have run past him, or he is far) holds his shot; Q58: one kept waiting past his reload goes before anyone (35d-aim.js)
       if(w<bw){ bw=w; best=h; } }
     if(!best) break;
     beatTell(best,'shot',n+B.tell,best.beatTg,best.beatWp);
@@ -7676,11 +7679,13 @@ function updateRhythm(dt){
   // tells that land this frame fire first, so a beat's shot and the next beat's tell can share a frame
   for(i=0;i<G.humans.length;i++){ h=G.humans[i]; if(!h.tell) continue;
     if(h.dead||h.stunT>0||h.gLook>0||h.bileT>0){ beatCancel(h); continue; } // a stunned, slimed or frozen (Goliath's ring, 23b-goliath.js) shooter loses the shot
+    if(aimStale(h,h.tell)){ beatCancel(h); continue; } // Q58: told at a stray or the line, and the head in sight now: never a shot the other way (35d-aim.js)
+    if(!beatCrossed(h.tell.at)||aimNear(h)) aimTrack(h,h.tell,dt); // Q58: the red line follows the head until it fires (35d-aim.js); on its own beat it fires down the line last drawn (close in, where it is)
     if(beatCrossed(h.tell.at)) beatFire(h); }
   for(i=0;i<G.humans.length;i++){ h=G.humans[i]; if(h.fs==='tele'&&h.fsAt>0){ if(h.stunT>0||h.gLook>0||h.bileT>0) beatCancel(h); else if(Beat.t>=h.fsAt){ h.fs='spray'; h.fsT=1.6; h.fsAt=0; } } } // the flame trooper lights
   if(n>R.lastBeat){ R.lastBeat=n; onBeat(n); }
   if(beatCrossed(n+0.5)) onOffBeat(n);
-  rankUpdate(); // a rank's follow-up half a beat after its shot (36d-ranks.js)
+  rankUpdate(dt); // a rank's follow-up half a beat after its shot (36d-ranks.js)
   orchUpdate(dt); // bursts, the lane's stream, the shutter (35b-orchestra.js)
 }
 /* The graze: a told bullet that passes within GRAZE_R of the head without hitting it rings gold round the head with a tick.
@@ -7806,7 +7811,7 @@ function drawToldBullet(o){
    near the holder runs for the far side of the floor (keyRun) and passes the card when it catches him (the hot potato). */
 var ORCH={on:true,spd:1.3,burst:[1,2,2,3,3,3,3,3,3],roundGap:0.07,roundDmg:0.8,roundSpread:0.035,per:[1,2,2,2,3,3,3,3,4],gapMul:0.7,
   err:[0.07,0.06,0.055,0.05,0.045,0.04,0.035,0.03,0.025],reaim:0.14,pierce:2,rifleCut:true,bunchR:34,
-  laneDepth:36,laneNear:430,laneEvery:0.12,laneDmg:0.5,crossR:180,shutT:3.2,shutCd:6,shutMin:8,porterR:180,fallAt:0.5,fallHold:8,leaderless:8,
+  laneDepth:36,laneNear:430,crossSet:90,laneEvery:0.12,laneDmg:0.5,crossR:180,shutT:3.2,shutCd:6,shutMin:8,porterR:180,fallAt:0.5,fallHold:8,leaderless:8,
   sec:{office:{lane:1,cross:1},gym:{lane:1,cross:1,door:1},lab:{lane:1,cross:1,door:1,herd:1}},
   deg:{shot:4,lane:0,cross:2,herd:5,door:1,fall:3},
   routes:'none'}; // how an order is shown on the floor: 'lines' | 'faint' | 'marks' | 'none'. Owner, 30 Nov: "None": a plan reads from where they walk and the attack tells, which never change
@@ -7837,7 +7842,7 @@ function orchErr(){ return orchGuns()?ORCH.err[orchFloor()]*(2*Math.random()-1):
 function orchReaim(h,T){
   if(!hordeHereNow(h)) return {a:T.a,hold:true}; // Q56: the horde has left his room since he was told (the strays move after the people): the shot is held (36f-armed.js)
   var hd=G.head; if(!orchGuns()||T.as||T.fan||!T.tg||T.tg.kind!=='head') return {a:T.a,hold:false};
-  var tg={x:hd.x,y:hd.y,vx:hd.vx||0,vy:hd.vy||0,kind:'head'}, sol=beatSolve(h,tg,0,T.spd||rhythmCfg().bspd,T.role||'lead'), da=angNorm(sol.a-T.a);
+  var tg={x:hd.x,y:hd.y,vx:hd.vx||0,vy:hd.vy||0,kind:'head'}, sol=aimOn()?aimLock(h,tg,T.spd||rhythmCfg().bspd,T.role||'lead'):beatSolve(h,tg,0,T.spd||rhythmCfg().bspd,T.role||'lead'), da=angNorm(sol.a-T.a); // Q58: the small lead (35d-aim.js)
   var a=T.a+Math.max(-ORCH.reaim,Math.min(ORCH.reaim,da)), dist=Math.min(Math.hypot(hd.x-h.x,hd.y-h.y),(T.wp?T.wp.range:400)+80);
   return {a:a,hold:beatRay(h.x,h.y,a,dist)<dist-24};
 }
@@ -7851,14 +7856,14 @@ function orchRound(h,a,b,wp,nest,k){
   G.proj.push(p); G.rhythm.shots++; return p;
 }
 var ORCH_ROUNDS=[]; // a burst's rounds still to come (the gun numbers run with or without a plan)
-function orchBurst(h,a,b,wp,nest){ var n=orchBurstN(), k; for(k=1;k<n;k++) ORCH_ROUNDS.push({h:h,a:a,b:b,wp:wp,nest:nest,k:k,at:G.t+ORCH.roundGap*k}); }
+function orchBurst(h,a,b,wp,nest,hd){ var n=orchBurstN(), k; for(k=1;k<n;k++) ORCH_ROUNDS.push({h:h,a:a,b:b,wp:wp,nest:nest,k:k,at:G.t+ORCH.roundGap*k,base:a,head:hd}); } // hd: at the head (Q58)
 /* A fan takes no burst of its own; under the horde ladder (Q49, 35-heat.js) it is fired again, down the same told lines, once
    for each round the ladder adds to the floor's burst, 2 x ORCH.roundGap apart. Queued as burst rounds (k 1 for the first
    line, so one 'shot' sound a pass), the angle given less the round's own offset so each lands on its fan line. */
-function orchFanBurst(h,a,b,wp,nest,F){
+function orchFanBurst(h,a,b,wp,nest,F,hd){
   var extra=orchBurstN()-ORCH.burst[orchFloor()], e, i, k, ang;
   for(e=1;e<=extra;e++) for(i=0;i<F.n;i++){ ang=F.n>1?a+(i/(F.n-1)-0.5)*F.spread:a; k=i?2:1;
-    ORCH_ROUNDS.push({h:h,a:ang-(k%2?1:-1)*Math.ceil(k/2)*ORCH.roundSpread,b:b,wp:wp,nest:nest,k:k,at:G.t+ORCH.roundGap*2*e}); }
+    ORCH_ROUNDS.push({h:h,a:ang-(k%2?1:-1)*Math.ceil(k/2)*ORCH.roundSpread,b:b,wp:wp,nest:nest,k:k,at:G.t+ORCH.roundGap*2*e,base:a,head:hd}); }
 }
 /* A rifle round in the line: it takes a zombie, goes on to the next, and its kill cuts the line (cause 'rifle'). */
 function orchRifleHit(pr,m){
@@ -7874,6 +7879,7 @@ function orchTarget(h,wp,tg){
   if(!orchGuns()||tg.kind!=='head') return tg;
   var hd=G.head, d=Math.hypot(hd.x-h.x,hd.y-h.y);
   if(d<wp.range&&!lineBlocked(G.F,h.x,h.y,hd.x,hd.y)) return tg;
+  if(aimHeadFirst(h,aimSight(wp))) return tg; // Q58: he can see the head, out of his range: the head still, never the line instead (35d-aim.js)
   if(h.bunchT>G.t) return h.bunch||tg; h.bunchT=G.t+0.3; h.bunch=null;
   var S=G.segs, R=ORCH.bunchR, best=-1, bn=2, i, j, s, n;
   for(i=0;i<S.length;i+=2){ s=S[i]; if(Math.abs(s.x-h.x)>wp.range||Math.abs(s.y-h.y)>wp.range||Math.hypot(s.x-h.x,s.y-h.y)>=wp.range) continue;
@@ -7966,15 +7972,15 @@ function orchBeat(n,q,ph){
   else for(i=0;i<herd.length;i++) if(herd[i].orch&&herd[i].orch.role==='herd') orchClear(herd[i]);
   for(i=0;i<free.length;i++) if(free[i].orch&&(free[i].orch.role!=='fall'||!O.fb||O.fb.done)) orchClear(free[i]); // a fall back ends after its hold: the rest go back to their own habits
   // the lane fires on the downbeat: told on the beat before, two beats of fire, a gap
-  if(L&&L.h&&ph==='press'&&(n+1)%4===0&&Beat.t>=L.to&&Math.hypot(L.h.x-L.x,L.h.y-L.y)<=31&&beatNear(L.h.x,L.h.y)&&!(L.h.stunT>0)&&!(L.h.bileT>0)){
+  if(L&&L.h&&!L.h.tell&&ph==='press'&&(n+1)%4===0&&Beat.t>=L.to&&Math.hypot(L.h.x-L.x,L.h.y-L.y)<=31&&beatNear(L.h.x,L.h.y)&&!(L.h.stunT>0)&&!(L.h.bileT>0)){
     var B=rhythmCfg(); if(waveQ(n)+3<=B.press-2){ L.x=L.h.x; L.y=L.h.y; L.a=Math.atan2(L.y2-L.y,L.x2-L.x); L.len=beatRay(L.x,L.y,L.a,Math.hypot(L.x2-L.x,L.y2-L.y)+30); L.tellAt=n; L.from=n+1; L.to=n+3; L.next=0; O.stats.lanes++; Snd.play('tell',L.h.x,L.h.y,ORCH.deg.lane); if(O.stats.lanes===1) Snd.human(L.h,'plan'); } }
 }
 /* The crossfire lands on the off-beat, both guns together, told a beat ahead. */
 function orchOffBeat(n){
   var O=G.orch; if(!orchOn()||O.cross.length!==2) return;
   var B=rhythmCfg(), q=waveQ(n), C=O.cross, i;
-  if(wavePhase(n)!=='press'||q+B.tell>B.press-2||n%2!==0) return;
-  for(i=0;i<2;i++){ var h=C[i]; if(h.dead||h.tell||!hordeHere(h)||h.beatAsk!==G.frameN||h.stunT>0||h.bileT>0||!h.orch||Math.hypot(h.x-h.orch.cur.x,h.y-h.orch.cur.y)>40||!beatNear(h.x,h.y)) return; }
+  if(wavePhase(n)!=='press'||q+B.tell>B.press-2||(!aimOn()&&n%2!==0)) return; // Q58: any off-beat once both have reloaded (below), so a gun waiting for it is never held past his own reload; before, every second off-beat
+  for(i=0;i<2;i++){ var h=C[i]; if(aimOn()&&h.beatDue!==undefined&&n+0.5+B.tell<h.beatDue-1e-6) return; if(h.dead||h.tell||!hordeHere(h)||h.beatAsk!==G.frameN||h.stunT>0||h.bileT>0||!h.orch||Math.hypot(h.x-h.orch.cur.x,h.y-h.orch.cur.y)>40||!beatNear(h.x,h.y)) return; }
   for(i=0;i<2;i++){ beatTell(C[i],'shot',n+0.5+B.tell,C[i].beatTg,C[i].beatWp,ORCH.deg.cross); C[i].tell.cross=true; }
   O.stats.crosses++;
 }
@@ -8055,12 +8061,20 @@ function orchMove(h,dt,d,dx,dy){
   h.h=Math.atan2(dy,dx); return 0;
 }
 /* hostileAI: does the commander's part for this person keep him off the conductor's ordinary queue? */
-function orchBusy(h){ var o=h.orch; return !!(o&&orchOn()&&(o.role==='lane'||o.role==='cross'||o.role==='porter')); }
+function orchBusy(h){ var o=h.orch; return !!(o&&orchOn()&&(o.role==='lane'&&orchLaneSet(h)||o.role==='porter'||o.role==='cross'&&orchCrossSet()&&aimOverdue(h,Math.floor(Beat.t))<AIM.crossLate)); } // Q58: the crossfire never holds a gun past his own reload (35d-aim.js)
+/* The crossfire holds its two guns' shots only once both are on or nearly on their sides (ORCH.crossSet px) with the head in
+   their sights, waiting for its off-beat; walking out to them
+   (the sides move with the head every beat) they fire on their own turns like anyone (Q58: "they should always try to get a
+   shot off"). */
+function orchCrossSet(){ var C=G.orch&&G.orch.cross; if(!C||C.length!==2) return false; for(var i=0;i<2;i++){ var h=C[i]; if(h.dead||h.beatAsk!==G.frameN||!h.orch||h.orch.role!=='cross'||Math.hypot(h.x-h.orch.cur.x,h.y-h.orch.cur.y)>ORCH.crossSet) return false; } return true; }
+/* The lane holds its gun's shots from its tell to the end of its stream; walking to its end, or waiting there for its
+   downbeat, he fires on his own turns. */
+function orchLaneSet(h){ var L=G.orch&&G.orch.lane; return !!(L&&L.h===h&&L.tellAt>=0&&Beat.t>=L.tellAt&&Beat.t<L.to); }
 /* Every frame, from updateRhythm: the burst's later rounds, the lane's stream, the shutter, the head's room. */
 function orchUpdate(dt){
   var O=G.orch, i, r, F=G.F, hd=G.head, RQ=ORCH_ROUNDS;
   for(i=RQ.length-1;i>=0;i--){ r=RQ[i]; if(G.t<r.at) continue; RQ.splice(i,1); var h=r.h;
-    if(h.dead||h.stunT>0||h.bileT>0||h.gLook>0||!hordeHere(h)) continue; /* Q56: the horde has left his room (36f-armed.js) */ orchRound(h,r.a,r.b,r.wp,r.nest,r.k); if(r.k===1) Snd.play('shot',h.x,h.y,r.wp.dmg); }
+    if(h.dead||h.stunT>0||h.bileT>0||h.gLook>0||!hordeHereNow(h)) continue; /* Q56: the horde has left his room (36f-armed.js); now: after the strays moved */ if(!r.head&&aimWrong(h,r.a,r.wp)) continue; /* Q58: a round of a shot at a stray, and the head in sight now: never the other way (35d-aim.js) */ orchRound(h,r.a+(r.head?aimRound(h,r.base,r.head,r.b):0),r.b,r.wp,r.nest,r.k); /* Q58: still on the head (35d-aim.js) */ if(r.k===1) Snd.play('shot',h.x,h.y,r.wp.dmg); }
   if(!O) return;
   if(O.shutter&&O.shutter.o.x>-999&&G.t>=O.shutter.until) orchOpen();
   if(!orchOn()) return;
@@ -8162,6 +8176,101 @@ function drillFar(h,d,dx,dy){
   if(d<DRILL.r) return goTo(h,hd.x,hd.y,ty.speed*DRILL.far,ty.keep);
   if(h.patA===undefined) h.patA=h.phase||0;
   h.h=steerAround(h,h.patA+(Math.floor(Beat.t/DRILL.pat)%2?Math.PI:0)); return ty.speed*DRILL.pace;
+}
+/* ---------- aim ---------- */
+/* Q58 (owner, 3 Dec: "besides the aim of the shooter humans especially the shotgun ones being way off ... some of them choose
+   to run and not shoot, but they are soldier they should always try to get a shot off but also it would be nice if they had
+   like an invincible autoaim line aimed at where I am so they are a lot more accurate, its weirder some of them genuinely
+   shoot the opposite way?"; "finish the shotgun"; brief docs/briefs/2026-12-03-aim/BRIEF.md).
+
+   The head first: a gun who can see the head in his room and reach it with his weapon aims at it
+   (pickTarget, aimHeadFirst) and does not leave it to run down a stray (strayChase); strays, the tail and the line's bunch
+   are for when he cannot see the head, and a shot told at one of them whose beat comes with the head in sight is called off
+   (aimStale). The told line locks on: aimed where a bullet of its speed meets the head holding its line (aimLock: the
+   intercept for the bullet's own flight, never more than AIM.lead, 40 degrees, off the head; the controller's ruling, 3 Dec:
+   "a lot more accurate" means the shot meets you, so running straight on is never the dodge), it follows the head for the
+   whole beat it is told (aimTrack, from updateRhythm, turning at most AIM.turn a second, at once within AIM.close of him),
+   so it fires where it points and points at where you are going. Still told a beat ahead, still drawn, still on the beat:
+   turning on it is how you get out (owner, 28 Nov). The fans ("the shotgun ones") are tighter (FAN_SPREAD, beatFan, rankStep) with the
+   middle round on the head; a bracket round a standing head stays within AIM.side of it; a burst's later rounds and a rank's
+   follow-up are re-aimed the same way as they go (aimRound). Soldiers shoot: a gun kept waiting past his own reload is put
+   first, and once kept AIM.late of them past ready may take one of AIM.over extra turns a beat (aimOverdue, onBeat), and the commander's crossfire and lane hold
+   him only once he is set (orchCrossSet, orchLaneSet). Damage, each gun's reload, the room rule (Q56) and the horde ladder
+   (Q49) are untouched. Never in a match (Parade Royale keeps its guns as they were). */
+var AIM={on:true,lead:0.7,turn:20,side:0.2,untold:0.35,late:1,over:4,close:120,crossLate:1};
+function aimOn(){ return AIM.on&&!G.match&&!fxOn('meat'); } // Zombie Vision: nobody is armed, nothing is aimed
+/* Can h shoot the head: within his weapon's range (aimSight), in his room on a room floor (Q56), no wall or cover between (a
+   nest's line flies over its own sandbags). Past his range he keeps main's habits: what he can reach (a stray, the tail,
+   the line's bunch), or closing in (the controller's review, 3 Dec: "the head comes first only when his weapon can reach
+   it"). Asked again whenever he or the head has moved. */
+function aimSight(wp){ return wp.range; }
+function aimHeadFirst(h,R){
+  if(!aimOn()||invisAll()) return false;
+  var hd=G.head;
+  if(h.ahF===G.frameN&&h.ahR===R&&h.ahX===hd.x&&h.ahY===hd.y&&h.ahx===h.x&&h.ahy===h.y) return h.ahV;
+  var v=false, d=Math.hypot(hd.x-h.x,hd.y-h.y);
+  if(d<R&&!(armedRooms()&&!inOwn(armedOwn(G.F,h,AIM_OWN),hd.x,hd.y))){
+    var lx=h.x, ly=h.y; if(h.nest&&!h.fled){ var la=Math.atan2(hd.y-h.y,hd.x-h.x); lx+=Math.cos(la)*NEST_CLEAR; ly+=Math.sin(la)*NEST_CLEAR; }
+    v=!lineBlocked(G.F,lx,ly,hd.x,hd.y); }
+  h.ahF=G.frameN; h.ahR=R; h.ahX=hd.x; h.ahY=hd.y; h.ahx=h.x; h.ahy=h.y; h.ahV=v; return v;
+}
+var AIM_OWN=[-1,-1,-1];
+/* A line from h at angle a with the head in his sight (a shot told at a stray, the tail or the line): it goes to the head. */
+function aimWrong(h,a,wp){ return !!wp&&aimHeadFirst(h,aimSight(wp)); }
+/* The same for a whole tell or follow-up: any of its barrels (a fan's side lines too). */
+function aimWrongAny(h,A,wp){ for(var k=0;k<A.length;k++) if(aimWrong(h,A[k],wp)) return true; return false; }
+/* The aim at the head: beatSolve's intercept for the bullet's flight alone (no lead through the tell: the line follows the
+   head instead), turned back to at most AIM.lead off the head when the meeting is wider than that. px, py: the point it is aimed at, as beatSolve's. */
+var AIM_SOL={a:0,px:0,py:0,ok:true,t:0,ox:0,oy:0};
+function aimLock(h,tg,spd,role){
+  var sol=beatSolve(h,tg,0,spd,role), ha=Math.atan2(tg.y-h.y,tg.x-h.x), da=angNorm(sol.a-ha), px=sol.px!==undefined?sol.px:tg.x, py=sol.py!==undefined?sol.py:tg.y, L=Math.max(20,Math.hypot(px-h.x,py-h.y));
+  if(da>AIM.lead||da<-AIM.lead) da=da>0?AIM.lead:-AIM.lead; // turned back to the cap; the line keeps its reach to the meeting (Q32: a shot hurts only along its drawn line)
+  var a=ha+da; AIM_SOL.a=a; AIM_SOL.px=h.x+Math.cos(a)*L; AIM_SOL.py=h.y+Math.sin(a)*L; AIM_SOL.ok=sol.ok; AIM_SOL.t=sol.t; AIM_SOL.ox=sol.ox; AIM_SOL.oy=sol.oy;
+  return AIM_SOL;
+}
+/* An angle from h kept within AIM.lead of the head tg: the lead and the shooter's small error together. */
+function aimCap(h,tg,a){ var ha=Math.atan2(tg.y-h.y,tg.x-h.x), d=angNorm(a-ha); return ha+Math.max(-AIM.lead,Math.min(AIM.lead,d)); }
+/* A told shot's line follows the head until it fires: its angle (a fan's or a bracket's barrels with it, keeping their
+   shape) turns toward aimLock's at AIM.turn a second, the shooter's small error kept; the aim point and the drawn reach
+   with it (Q32: the line still ends AIM_PAST past the point it is aimed at, and a shot still hurts only along it). */
+function aimTrack(h,T,dt){
+  if(!aimOn()||!T||T.foe||(T.kind!=='shot'&&T.kind!=='volley')||!T.tg||!T.spd) return;
+  var snap=false;
+  if(T.tg.kind!=='head'){ if(!T.wp||!aimHeadFirst(h,aimSight(T.wp))) return; // told at a stray, the tail or the line, and now he can see the head: it is the head's
+    T.tg={x:0,y:0,vx:0,vy:0,kind:'head'}; T.as=null; T.role='lead'; snap=true; }
+  var hd=G.head, tg=T.tg; tg.x=hd.x; tg.y=hd.y; tg.vx=hd.vx||0; tg.vy=hd.vy||0;
+  var s=aimLock(h,tg,T.spd,T.role), da=angNorm(aimCap(h,tg,s.a+(T.err||0))-T.a), m=snap||Math.hypot(hd.x-h.x,hd.y-h.y)<AIM.close?9:AIM.turn*dt, k; // close in, the line stays on him whatever his speed
+  if(da>m) da=m; else if(da<-m) da=-m;
+  var L=Math.hypot(s.px-h.x,s.py-h.y);
+  if(Math.abs(da)>1e-5){ T.a+=da; if(T.as) for(k=0;k<T.as.length;k++) T.as[k]+=da; }
+  T.px=h.x+Math.cos(T.a)*L; T.py=h.y+Math.sin(T.a)*L;
+  if(T.am===undefined||Math.abs(angNorm(T.a-T.am))>0.004||T.aimL===undefined||Math.abs(T.aimL-L)>4) tellBarrels(h,T); // against the angle it was last measured at (T.am, tellBarrels), so slow turns never add up
+  h.lookA=h.face=T.a; h.lookT=0.2;
+}
+/* How many of his own reloads (a beat at least) a gun has been kept waiting: from when he was ready (his next shot due to
+   land, less the tell), or from when he started asking for a turn (beatAsk, h.askFrom), whichever is later. */
+function aimOverdue(h,n){
+  if(!aimOn()||h.askFrom===undefined) return 0;
+  var g=h.beatDue!==undefined&&h.beatLast!==undefined?Math.max(1,h.beatDue-h.beatLast):1, from=h.beatDue!==undefined?Math.max(h.beatDue-rhythmCfg().tell,h.askFrom):h.askFrom;
+  return Math.max(0,(n-from)/g); }
+function aimAsked(h){ if(h.askFrom===undefined||G.t-h.askT>beatSec(1)) h.askFrom=Beat.t; h.askT=G.t; } // a gap under a beat (a shove, a step out of the room) does not restart the count
+/* A told shot at a stray, the tail or the line whose beat has come with the head in his sight: called off, so he is told at the head next (Q58: "some of them genuinely shoot the opposite way"). */
+function aimStale(h,T){ return aimOn()&&!!T&&!T.foe&&(T.kind==='shot'||T.kind==='volley')&&!!T.tg&&T.tg.kind!=='head'&&beatCrossed(T.at)&&aimWrongAny(h,tellAngs(T,TELL_ANGS),T.wp); }
+function aimNear(h){ var hd=G.head; return Math.hypot(hd.x-h.x,hd.y-h.y)<AIM.close; }
+/* A bracket round a standing head: each barrel within AIM.side of the middle one. */
+function aimBracket(as,a){ if(!aimOn()||!as) return as; for(var k=0;k<as.length;k++){ var d=angNorm(as[k]-a); as[k]=a+Math.max(-AIM.side,Math.min(AIM.side,d)); } return as; }
+/* A burst's later round, or a rank's follow-up, aimed at the head: the angle it was given (base, the shot's line) moved by as
+   much as the head's aim has moved since, so the round goes down its own line through the spread. */
+function aimRound(h,base,role,spd){
+  if(!aimOn()||!rhythmOn()) return 0;
+  var hd=G.head, tg=AIM_TG; tg.x=hd.x; tg.y=hd.y; tg.vx=hd.vx||0; tg.vy=hd.vy||0;
+  var s=aimLock(h,tg,spd||orchBspd(rhythmCfg()),role||'lead'); return angNorm(s.a-base); // role, spd: the shot it follows (a volley's bracket; a standing head's faster bullet)
+}
+var AIM_TG={x:0,y:0,vx:0,vy:0,kind:'head'};
+/* An untold shot (the city, Rampage, free roam): its lead never takes it more than AIM.untold off the head. */
+function aimUntold(h,a,tg){
+  if(!aimOn()||!tg||tg!==G.head&&tg.kind!=='head') return a;
+  var ha=Math.atan2(tg.y-h.y,tg.x-h.x), d=angNorm(a-ha); return ha+Math.max(-AIM.untold,Math.min(AIM.untold,d));
 }
 /* ---------- human AI ---------- */
 /* Huddles: alarmed civilians 180-420px from the head bunch together (a herder pulls from further), then scatter in a fan the
@@ -8647,6 +8756,7 @@ function pickTarget(h,wp){
   var hd=G.head, st;
   if(G.giant&&G.match) return {x:G.giant.x,y:G.giant.y,vx:0,vy:0,kind:'giant'}; // a match: everyone looks at the giant (the story's ground-slam Goliath at your heel takes what reaches his body instead, 23b-goliath.js)
   if(fxOn('invis')) return {x:h.x+1e6,y:h.y,vx:0,vy:0,kind:'none'}; // nothing to aim at
+  if(aimHeadFirst(h,aimSight(wp))) return {x:hd.x,y:hd.y,vx:hd.vx||0,vy:hd.vy||0,kind:'head'}; // Q58: a head he can see in his room comes first (35d-aim.js)
   st=strayTarget(h,wp.range); // Q55: strays first, the one he can see before one round a corner (39-combat.js)
   if(st) return {x:st.x,y:st.y,vx:0,vy:0,kind:'stray'};
   if(G.segs.length>=4){ var tl=G.segs[G.segs.length-1], dtl=Math.hypot(tl.x-h.x,tl.y-h.y), dh=Math.hypot(hd.x-h.x,hd.y-h.y); if(dtl<wp.range&&dtl<dh-80) return {x:tl.x,y:tl.y,vx:0,vy:0,kind:'tail'}; }
@@ -8771,7 +8881,7 @@ function hostileAI(h,dt,d,dx,dy){
     else fireControl(h,dt,wp,tg2); }
   var om=orchMove(h,dt,d,dx,dy); if(om!==null) return om; // the commander's order: the lane, the crossfire, an escort, the door, the fall back
   if(h.tac&&cityOn()){ var tsp=cityTactic(h,dt,d,dx,dy,wp); if(tsp!==null) return tsp; }
-  var sc=strayChase(h,dt,d); if(sc!==null) return sc; // Q55: strays first, before the door and the head (39-combat.js)
+  var sc=here&&aimHeadFirst(h,aimSight(wp))?null:strayChase(h,dt,d); if(sc!==null) return sc; // Q55: strays first, before the door and the head (39-combat.js); Q58: not while he can shoot the head (35d-aim.js)
   if(!here){ var su=armedSetup(h,dt,d); if(su!==null) return su; } // Q56: the horde elsewhere: a corner behind cover, quickly, and the brave push cover across its way in (36f-armed.js)
   var tdo=armedRooms()?null:threatDoor(h); // Q56: off a room floor of the story, the old line at the door
   if(tdo&&d<900&&!h.squad){ /* squads come hunting; the room's own guards hold it */ var dp=doorPost(h,tdo), dps=goTo(h,dp.x,dp.y,ty.speed*0.85,12), fa=Math.atan2(tdo.d.cy-h.y,tdo.d.cx-h.x); if(!dps) h.h=fa; if(!(h.burst>0)){ h.lookA=fa; h.lookT=0.3; } return dps; } // eyes (and gun) on the door, even while backing into position
@@ -9258,7 +9368,7 @@ function peopleGuard(h,dt,d,dx,dy){
 /* A rhythm floor: a guard with people behind him fires a fan of three, 0.3 rad either side (rhythm-2's fan shape: beatTell
    draws the three red lines and beatFire fires the three told bullets). Only for a guard with no fan of his own, and never
    at a head standing still: rhythm-2's bracket (punish standing, owner 28 Nov) is the answer there, and a fan would soften it. */
-var FAN_N=3, FAN_SPREAD=0.6;
+var FAN_N=3, FAN_SPREAD=0.3; // Q58 (owner, 3 Dec: "finish the shotgun"): half as wide, the middle round on the head (35d-aim.js)
 function peopleFan(h,wp,tg){
   if(!PEOPLE.guns||G.match||!peopleIndoors()||beatStill(tg)||!(coverCount(h)>0)) return null;
   return {n:FAN_N,spread:FAN_SPREAD,passes:1};
@@ -9510,13 +9620,13 @@ function rankGap(h){ return RANK[foeRank(h)].gap/pressFire(); } // the horde lad
    never holds up his next tell. The volley, throws and big attacks keep their own shape. */
 function rankStep(h,T,kind){
   var r=foeRank(h); if(r<3||!T||kind!=='shot') return;
-  if(r>=4&&!T.fan&&!T.as){ T.fan={n:3,spread:0.36,passes:1}; T.n=1; }
+  if(r>=4&&!T.fan&&!T.as){ T.fan={n:3,spread:0.24,passes:1}; /* Q58: tighter (0.36 before) */ T.n=1; }
   T.follow=true; T.rank=r;
 }
 var RANK_FOLLOW=[], RANK_FOLLOW_AT=0.5; // beats after the shot
 function rankFollow(h,T,a,b,wp,nest,n,F,rf,nb){
   var as=[], i; for(i=0;i<n;i++) as.push(T.as?T.as[i]:n>1?a+(i/(n-1)-0.5)*F.spread:a);
-  RANK_FOLLOW.push({h:h,F:G.F,as:as,a:a,b:b,wp:wp,nest:nest,rf:rf,at:T.at+RANK_FOLLOW_AT,from:T.at,len:T.len,bl:T.bl?T.bl.slice():[T.len],aimL:T.aimL||T.len,br:T.br,L0:T.L0,nc:T.nc,px:T.px,py:T.py,ox:h.x,oy:h.y,dmg:wp.dmg*ENEMY.dmg*cityDmgMul()*(nb>1&&!T.as&&!F?ORCH.roundDmg:1)});
+  RANK_FOLLOW.push({head:!!(T.tg&&T.tg.kind==='head'),role:T.role,h:h,F:G.F,as:as,a:a,b:b,wp:wp,nest:nest,rf:rf,at:T.at+RANK_FOLLOW_AT,from:T.at,len:T.len,bl:T.bl?T.bl.slice():[T.len],aimL:T.aimL||T.len,br:T.br,L0:T.L0,nc:T.nc,px:T.px,py:T.py,ox:h.x,oy:h.y,dmg:wp.dmg*ENEMY.dmg*cityDmgMul()*(nb>1&&!T.as&&!F?ORCH.roundDmg:1)});
 }
 /* A follow-up's lines measured again whenever its shooter has moved since (he strides on the beat between the shot and the
    follow-up), as tellRefresh does for a tell: each barrel's reach and the aim point's distance from where he stands now. */
@@ -9525,10 +9635,12 @@ function rankFollowRefresh(o){ var h=o.h, k; if(o.L0===undefined||Math.abs(h.x-o
   if(o.px!==undefined) o.aimL=Math.hypot(o.px-h.x,o.py-h.y); }
 /* From updateRhythm, before the projectiles move: a follow-up whose half beat has come fires; one whose shooter was eaten,
    stunned, slimed or frozen (or the floor changed, or nobody can see the line) is called off, as a tell would be. */
-function rankUpdate(){
+function rankUpdate(dt){
   for(var i=RANK_FOLLOW.length-1;i>=0;i--){ var f=RANK_FOLLOW[i], h=f.h;
-    if(f.F!==G.F||h.dead||h.stunT>0||h.bileT>0||h.gLook>0||h.disarmed||invisAll()||!hordeHere(h)){ // Q56: the horde has left his room (36f-armed.js)
+    if(f.F!==G.F||h.dead||h.stunT>0||h.bileT>0||h.gLook>0||h.disarmed||invisAll()||!hordeHereNow(h)){ // Q56: the horde has left his room (36f-armed.js)
        RANK_FOLLOW.splice(i,1); continue; }
+    if(!f.head&&aimWrongAny(h,f.as,f.wp)){ f.head=true; f.snap=true; } // a follow-up of a shot at a stray, and the head in sight now: it turns onto the head
+    if(f.head){ var fd=aimRound(h,f.a,f.role,f.b), fm=f.snap||aimNear(h)?9:AIM.turn*(dt||0.017); f.snap=false; fd=Math.max(-fm,Math.min(fm,fd)); if(fd){ f.a+=fd; for(var fk=0;fk<f.as.length;fk++) f.as[fk]+=fd; if(f.px!==undefined){ var fl=Math.hypot(f.px-h.x,f.py-h.y); f.px=h.x+Math.cos(f.a)*fl; f.py=h.y+Math.sin(f.a)*fl; } f.ox=1e9; } } // Q58: the follow-up's lines follow the head too (35d-aim.js); ox: measure its reach again
     if(Beat.t<f.at-1e-9) continue; // the frame its half beat lands, as a burst's passes
     RANK_FOLLOW.splice(i,1); rankFollowRefresh(f); barrelLens(h.x,h.y,f.as,f.bl,f.aimL,false,0,f.br,TELL_LENS); // its lines as drawn now: each round hurts the head only along its own (shotReaches, 35-rhythm.js)
     for(var k=0;k<f.as.length;k++){ var aa=f.as[k], p={kind:'bullet',reach:TELL_LENS[k],ox:h.x,oy:h.y,x:h.x+Math.cos(aa)*16,y:h.y+Math.sin(aa)*16,vx:Math.cos(aa)*f.b,vy:Math.sin(aa)*f.b,life:(f.wp.range+80)/f.b,dmg:f.dmg,dead:false,nest:f.nest,owner:h,told:true,r:rhythmCfg().br,round:1,follow:true}; // round: part of the told shot before it, on its red line (as ORCH_ROUNDS)
@@ -10915,7 +11027,7 @@ function shoot(h,wp,tg){
   if(Math.abs(A)>1e-3){ var disc=B*B-4*A*C; if(disc>=0){ var sq=Math.sqrt(disc), t1=(-B-sq)/(2*A), t2=(-B+sq)/(2*A), tb=1e9; if(t1>0) tb=Math.min(tb,t1); if(t2>0) tb=Math.min(tb,t2); if(tb<1e9) t=tb; } }
   t=Math.min(t,1.2)*0.9;
   var px=hd.x+vx*t, py=hd.y+vy*t;
-  var a=Math.atan2(py-h.y,px-h.x)+(Math.random()-0.5)*wp.spread;
+  var a=aimUntold(h,Math.atan2(py-h.y,px-h.x),tg)+(Math.random()-0.5)*wp.spread; // Q58: the lead never more than AIM.untold off the head (35d-aim.js)
   h.lookA=h.face=a; h.lookT=0.2;
   G.proj.push({kind:'bullet',x:h.x+Math.cos(a)*16,y:h.y+Math.sin(a)*16,vx:Math.cos(a)*b,vy:Math.sin(a)*b,life:(wp.range+80)/b,dmg:wp.dmg*ENEMY.dmg*cityDmgMul(),dead:false,nest:h.nest&&!h.fled?h.nest:null});
   Snd.play('shot',h.x,h.y,wp.dmg); Snd.human(h,'attack');
