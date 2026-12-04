@@ -93,14 +93,14 @@ body{ margin:0; height:100%; -webkit-touch-callout:none; background:var(--night)
 .chapter .cn{ font-family:var(--display); font-size:22px; letter-spacing:1px; line-height:1; }
 .chapter .cb{ font-size:12px; font-weight:600; color:#4a4458; line-height:1.3; }
 .chapter button.mid{ margin:0; flex:none; min-height:44px; padding:4px 16px; }
-.chapter.upmode{ background:#1d2230; border-color:#9fb3c2; box-shadow:none; }
-.chapter.upmode .cn{ color:#cfd8e6; } .chapter.upmode .cb,.chapter.upmode .ck{ color:#efe7d2; }
-.chapter.upmode button.mid{ background:#9fb3c2; color:#14121a; }
+.chapter.upmode,.chapter.downmode{ background:#1d2230; border-color:#9fb3c2; box-shadow:none; }
+.chapter.upmode .cn,.chapter.downmode .cn{ color:#cfd8e6; } .chapter.upmode .cb,.chapter.upmode .ck,.chapter.downmode .cb,.chapter.downmode .ck{ color:#efe7d2; }
+.chapter.upmode button.mid,.chapter.downmode button.mid{ background:#9fb3c2; color:#14121a; }
 .chapter.locked{ opacity:.7; }
 .mode.royalemode{ background:#2b2236; border-color:#f2b134; box-shadow:4px 4px 0 #f2b134; }
 .mode.royalemode .an{ color:#ffd65a; } .mode.royalemode .ab{ color:#efe7d2; }
-.mode.rampmode.locked{ opacity:.72; box-shadow:none; }
-.mode.rampmode.locked .ab{ font:800 13px var(--font); letter-spacing:2px; }
+.mode.rampmode.locked,.mode.royalemode.locked{ opacity:.72; box-shadow:none; }
+.mode.rampmode.locked .ab,.mode.royalemode.locked .ab{ font:800 13px var(--font); letter-spacing:2px; }
 .skinrow{ display:flex; justify-content:center; gap:6px; flex-wrap:wrap; }
 .skinrow button.skin{ font:700 11px var(--font); background:var(--bone); color:var(--ink); border:2px solid var(--ink); padding:4px 6px; display:flex; flex-direction:column; align-items:center; gap:1px; cursor:pointer; min-width:64px; }
 .skinrow button.skin .h-icon{ width:26px; height:26px; }
@@ -1170,7 +1170,7 @@ function toneHow(mon,id){ var t=toneDef(mon,id), n=SKINS[mon]?SKINS[mon].name:''
 var SET_STAGES={office:[0,1,2],gym:[3,4,5],lab:[6,7,8]};
 /* The city. Downtown is the game today; the rest are on their way (the teaser points at the Airport). */
 var DISTRICTS=[
-  {id:'downtown',name:'Downtown',open:true,blurb:'Story mode. An office, a gym, a lab. Then the streets.',skins:['vampire','werewolf','mummy']},
+  {id:'downtown',name:'Downtown',open:true,blurb:'An office, a gym, a lab. Then the streets.',skins:['vampire','werewolf','mummy']},
   {id:'airport',name:'The Airport',blurb:'Terminals, a baggage hall and a runway with nowhere to hide.'},
   {id:'uptown',name:'Uptown',blurb:'A museum, a funfair and a stadium. After dark.'},
   {id:'unknown',name:'???',blurb:'Somewhere they think they are safe.'}
@@ -2112,6 +2112,7 @@ var Snd=(function(){
       case 'mace': noise(t,0.06,0.5*v,'highpass',2500); osc('sine',180,50,t,0.22,0.6*v); noise(t+0.02,0.2,0.4*v,'lowpass',500); break;
       case 'charge': noise(t,0.6,0.35*v,'bandpass',700,1,null,1800); osc('sawtooth',80,160,t,0.6,0.25*v); break;
       case 'clank': if(!throttle('clank',180)) return; osc('square',260,120,t,0.1,0.22*v); noise(t,0.05,0.25*v,'highpass',3000); osc('sine',70,40,t,0.18,0.35*v); break;
+      case 'hullbite': if(!throttle(arg?'hullhit':'hullbite',120)) return; R=pan(x); p=arg?1:0; noise(t,0.1+0.06*p,(0.3+0.15*p)*v,'lowpass',800,1,R); osc('square',300-60*p,110,t,0.09+0.05*p,(0.16+0.06*p)*v,R); noise(t+0.01,0.06,(0.18+0.1*p)*v,'highpass',3400,0.8,R); osc('triangle',note(p?0:4,p?2:3),note(p?0:4,p?2:3)*0.97,t+0.02,0.22+0.2*p,(0.06+0.04*p)*v,R); if(p) thump(t,0.6*v,R); break; // Q59: teeth on a gunship's hull: a crunch, a clank and a ring in key; arg 1 the hit that takes a health
       case 'flame': if(!throttle('flame',120)) return; noise(t,0.22,0.3*v,'bandpass',900,1,null,2600); break;
       case 'rage': if(!throttle('rage',150)) return; if(!sample('rage',t,v*0.85,rnd(0.98,1.08))) snarlChatter(t,v,5,125,0.3); gurgle(t,0.5,0.05*v); break;
       case 'buzzer': osc('square',440,440,t,0.18,0.14*v); osc('square',440,440,t+0.24,0.18,0.14*v); break;
@@ -2874,7 +2875,7 @@ function updateBoss(dt){
 }
 function updateOneBoss(b,dt){
   var hd=G.head, F=G.F, i, PAD=b.pad||F.pad;
-  b.t+=dt; b.rot+=dt*(b.state==='landed'?6:42);
+  b.t+=dt; b.rot+=dt*(b.state==='landed'?6:42); gshipTick(b,dt); // Q59: the flash fades, the engine smokes (20d-gunship.js)
   var dx, dy, d, sp;
   if(b.state==='arrive'){
     dx=hd.x-b.x; dy=hd.y-b.y; d=Math.hypot(dx,dy)||1; sp=380;
@@ -2900,10 +2901,11 @@ function updateOneBoss(b,dt){
     if(d<12){ b.state='landed'; b.t=0; b.alt=0; b.dmgT=0; Snd.play('land',b.x,b.y); addFloat(b.x,b.y-70,'LANDED — SWARM IT','#f2b134',16); }
   } else if(b.state==='landed'){
     for(i=0;i<G.humans.length;i++){ var h=G.humans[i]; if(h.dead||h.ty.hostile) continue; var pd=Math.hypot(h.x-PAD.x,h.y-PAD.y); if(pd<260){ if(pd<40){ h.dead=true; addFloat(h.x,h.y-18,'evacuated','#8a8296',11); } else { h.h=Math.atan2(PAD.y-h.y,PAD.x-h.x); h.panic=0; h.cover=null; h.x+=Math.cos(h.h)*h.ty.speed*dt*0.6; h.y+=Math.sin(h.h)*h.ty.speed*dt*0.6; } } }
-    var touching=Math.hypot(hd.x-b.x,hd.y-b.y)<hd.r+36;
-    if(!touching) for(i=0;i<G.segs.length&&i<300;i++){ if(Math.hypot(G.segs[i].x-b.x,G.segs[i].y-b.y)<SEG_R+32){ touching=true; break; } }
+    var touching=Math.hypot(hd.x-b.x,hd.y-b.y)<hd.r+36, by=touching?hd:null;
+    if(!touching) for(i=0;i<G.segs.length&&i<300;i++){ if(Math.hypot(G.segs[i].x-b.x,G.segs[i].y-b.y)<SEG_R+32){ touching=true; by=G.segs[i]; break; } }
+    if(touching&&gshipBiteDue(b)) gshipBite(b,by); // Q59: a bite on the beat you can see, hear and feel (the damage is still dmgT's)
     if(touching){ b.dmgT=(b.dmgT||0)+dt; if(Math.random()<dt*25) spawnParts(b.x+(Math.random()-0.5)*40,b.y+(Math.random()-0.5)*30,1,['#8a9099','#f2b134']); G.shake=Math.max(G.shake,0.08); }
-    if(b.dmgT>=2.5){ b.hp--; Snd.boss('gunship',b.hp>0?'hurt':'down',b.x,b.y); b.dmgT=0; b.state='takeoff'; b.t=0; G.flash=0.15; G.shake=0.3; addFloat(b.x,b.y-70,b.hp>0?'HIT — it\'s pulling out':'ENGINE FAILURE','#ff5a66',18); explodeVisual(b.x,b.y,90); if(b.hp<=0){ b.state='dying'; b.t=0; } }
+    if(b.dmgT>=2.5){ b.hp--; Snd.boss('gunship',b.hp>0?'hurt':'down',b.x,b.y); b.dmgT=0; gshipHit(b,by); b.state='takeoff'; b.t=0; G.flash=0.15; G.shake=0.3; addFloat(b.x,b.y-70,b.hp>0?'HIT — it\'s pulling out':'ENGINE FAILURE','#ff5a66',18); explodeVisual(b.x,b.y,90); if(b.hp<=0){ b.state='dying'; b.t=0; } }
     else if(b.t>7){ b.state='takeoff'; b.t=0; addFloat(b.x,b.y-70,'survivors loaded — taking off','#8a8296',12); }
   } else if(b.state==='takeoff'){
     b.alt=Math.min(1,b.t/1.5); b.y-=30*dt;
@@ -2911,7 +2913,7 @@ function updateOneBoss(b,dt){
   } else if(b.state==='dying'){
     b.alt=Math.min(1,b.alt+dt*0.5); b.heading+=dt*6; b.x+=Math.cos(b.t*5)*60*dt; b.y-=20*dt;
     if(Math.random()<dt*30) spawnParts(b.x+(Math.random()-0.5)*40,b.y,1,['#5a5a5a','#ff8c1a']);
-    if(b.t>2.2){ b.dead=true; explodeVisual(b.x,b.y,160); G.decals.push({x:b.x,y:b.y,r:80,life:60,color:'#15120f'}); F.hazards.push({kind:'fire',x:b.x,y:b.y,r:34,life:40}); if(F.arena&&b.campaign){ G.bossDone=true; openCityGates(); } else if(b.campaign!==false) victory(); }
+    if(b.t>2.2){ b.dead=true; explodeVisual(b.x,b.y,160); gshipDown(b); G.decals.push({x:b.x,y:b.y,r:80,life:60,color:'#15120f'}); F.hazards.push({kind:'fire',x:b.x,y:b.y,r:34,life:40}); if(F.arena&&b.campaign){ G.bossDone=true; openCityGates(); } else if(b.campaign!==false) victory(); }
   }
   if(b.hp<b.maxHp&&!b.dead&&Math.random()<dt*10*(b.maxHp-b.hp)) spawnParts(b.x-Math.cos(b.heading)*20,b.y-Math.sin(b.heading)*20,1,['#5a5a5a']);
 }
@@ -3423,6 +3425,103 @@ function drawPips(x,y,need,have,k,per){
 function drawPartyHat(h){
   if(!h.hat) return; var a=(h.face===undefined?h.h:h.face), bx=h.x-Math.cos(a)*2, by=h.y-Math.sin(a)*2;
   ctx.fillStyle=h.hat; ctx.strokeStyle='#14121a'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(bx-5,by+1); ctx.lineTo(bx+5,by+1); ctx.lineTo(bx,by-13); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+/* ---------- gunship feel ----------
+   Q59 (owner, 3 Dec evening: "when you attack the helicopter it feels like nothing"; brief
+   docs/briefs/2026-12-03-evening/BRIEF.md). Feel only: the rule is unchanged. A landed gunship still loses one health
+   after 2.5 s of contact (b.dmgT in updateOneBoss) and takes off; what changes is that you can see and hear it going.
+   - Bites: while the horde is on a landed gunship it is bitten on the beat (CUE), at most one bite every GSHIP.gap
+     seconds and never so late that the hit itself would lose its hit-stop (gshipBiteDue). Each bite is a hitFx on the
+     hull where the biter touches it (a white flash on the hull, a spray of sparks and metal out of it, 'hullbite'), a
+     small hit-stop and shake scaled by the health it took, and a buzz.
+   - Its health: a bar over it, in sections of one health, that drops in a chunk at each bite and each hit, with the white
+     "just lost" strip draining after it the way the life bar does (LIFE.hold, LIFE.drain).
+   - The hit (one health gone): a bigger hitFx, hit-stop and shake, a burst of metal.
+   - It weakens: smoke and sparks from the engine get worse as its health goes (gshipSmoke).
+   - Down: a GUNSHIP DOWN stamp and a big burst as it blows up.
+   All of it on G.juice and jrand, never Math.random, so the game's random sequence is untouched. Never in a match.
+   The controller's review (3 Dec): contact counts on the bar and the smoke only while it is landed, so a gunship that
+   takes off with no hit shows its real health in the air (gshipLive); the smoke and sparks of every gunship share one
+   budget (GSHIP.smokeMax live at once, none with less than GSHIP.room of the juice cap free, gshipRoom), so the eats'
+   juice always has room; and a hit always gets its hit-stop (gshipHold) and its heavy sound (its own throttle), whatever
+   another gunship's bite just did. */
+var GSHIP={gap:0.8, need:2.5, r:30, bite:{hold:0.04,shake:0.12}, hit:{hold:0.07,shake:0.3}, down:{hold:0.1},
+  show:1.6, fade:0.4, barW:78, barH:8, smoke:24, spark:12, smokeLife:2.4, smokeMax:36, room:80,
+  cols:['#ffffff','#ffe066','#c9ccd3','#8a9099'], metal:['#a0ac7c','#73815b','#3c5547','#c9ccd3'], fire:['#ffe066','#ff8c1a','#ffffff']};
+function gshipOn(){ return !!G&&!G.match; }
+/* health as it stands this frame, in health units: what is left less the contact so far, while it is down. In the air a
+   landing let go without a hit has cost it nothing (dmgT starts again on the next landing), so it shows its health */
+function gshipLive(b){ if(b.state!=='landed') return b.hp; return Math.max(0,b.hp-Math.min(GSHIP.need,b.dmgT||0)/GSHIP.need); }
+/* the bar's value: dropped in chunks at each bite and hit, not drifting with the contact */
+function gshipBar(b){ return Math.max(b.barV===undefined?b.hp:b.barV,gshipLive(b)); } // never below its health as it stands (in the air: its hp, from the frame it lifts off)
+function gshipDrop(b,to){ var now=gshipBar(b), ghost=gshipGhost(b); if(to>=now) return; b.barFrom=Math.max(now,ghost); b.barAt=G.t; b.barV=to; }
+function gshipGhost(b){ var from=b.barFrom, now=gshipBar(b), age=G.t-(b.barAt===undefined?-9:b.barAt); if(!(from>now)) return now; if(age<LIFE.hold) return from; var u=Math.min(1,(age-LIFE.hold)/LIFE.drain); return from+(now-from)*u; }
+/* the beat a bite lands on: a beat of the cue clock, GSHIP.gap after the last bite, and early enough that the hit keeps its hit-stop */
+function gshipBiteDue(b){ var beat=Math.floor(CUE.t+1e-9)>Math.floor(CUE.prev+1e-9); if(!beat) return false;
+  if(G.t-(b.biteAt===undefined?-9:b.biteAt)<GSHIP.gap) return false; return GSHIP.need-(b.dmgT||0)>=GSHIP.gap; }
+/* every frame, from updateOneBoss: the flash fades, the engine smokes */
+function gshipTick(b,dt){ if(b.hitFx>0) b.hitFx-=dt; if(b.barV!==undefined&&b.barV<gshipLive(b)){ b.barV=gshipLive(b); b.barFrom=undefined; } /* a landing let go without a hit cost it nothing: the bar shows its health again on takeoff */ if(!gshipOn()||b.dead) return; gshipSmoke(b,dt); }
+/* where on the hull the body touches it, and the way out of the hull there */
+function gshipAt(b,by){ var a=Math.atan2(by.y-b.y,by.x-b.x); return {a:a,x:b.x+Math.cos(a)*GSHIP.r,y:b.y+Math.sin(a)*GSHIP.r}; }
+/* one bite (landed, touched by `by`, the head or a zombie of the line) */
+function gshipBite(b,by){
+  if(!gshipOn()||!by) return false;
+  var p=gshipAt(b,by), live=gshipLive(b), took=Math.max(0,gshipBar(b)-live), k=Math.min(1,took*2.5); // a bite takes about a third of a health
+  b.biteAt=G.t; b.bites=(b.bites||0)+1; G.gsBites=(G.gsBites||0)+1;
+  hitFx(b,p.x,p.y,p.a,GSHIP.cols,'hullbite'); fxSpray(p.x,p.y,p.a,2.2,calm()?7:16,GSHIP.metal,1.3,1.5); fxSpray(p.x,p.y,p.a,0.8,calm()?4:10,GSHIP.fire,1.8,1.1); fxParts(p.x,p.y,calm()?3:8,['#ffffff','#ffe066'],0.8);
+  holdFor(GSHIP.bite.hold*(0.6+0.4*k)); shakeTo(GSHIP.bite.shake*(0.6+0.4*k)); Haptic.tap(25);
+  gshipDrop(b,live); return true;
+}
+/* the hit: one health gone (called after b.hp-- in updateOneBoss, before it takes off) */
+function gshipHit(b,by){
+  if(!gshipOn()) return false;
+  var p=by?gshipAt(b,by):{a:jrand()*TAU,x:b.x,y:b.y};
+  b.hits=(b.hits||0)+1; G.gsHits=(G.gsHits||0)+1;
+  hitFx(b,p.x,p.y,p.a,GSHIP.cols,null); b.hitFx=0.14; Snd.play('hullbite',p.x,p.y,1); // the heavy one has its own throttle: another gunship's bite never mutes it
+  fxSpray(p.x,p.y,p.a,1.8,calm()?10:22,GSHIP.metal,1.5,1.5); fxParts(b.x,b.y,calm()?8:18,GSHIP.fire,1.2);
+  gshipHold(GSHIP.hit.hold); shakeTo(GSHIP.hit.shake); Haptic.tap(40);
+  gshipDrop(b,b.hp); return true;
+}
+/* a hit's hit-stop always lands: past holdFor's gap when another gunship's bite (or anything else) has just taken it.
+   Never added to one already running (the longer one wins, as in holdFor); half under Reduce motion; never in a match */
+function gshipHold(s){ if(holdFor(s)||!G||G.match) return true; G.hsAt=G.t; G.hitstop=Math.max(G.hitstop||0,calm()?s/2:s); G.gsForced=(G.gsForced||0)+1; return true; }
+/* the smoke's share of the juice: at most GSHIP.smokeMax of it live across every gunship, and none while the juice is
+   within GSHIP.room of its cap, so eats, chains and stamps always have room */
+function gshipRoom(n){ var L=G.gsSmoke||(G.gsSmoke=[]), i, k=0; for(i=0;i<L.length;i++) if(L[i].life>0) L[k++]=L[i]; L.length=k;
+  return k+n<=GSHIP.smokeMax&&(G.juice||[]).length+n<=juiceCap()-GSHIP.room; }
+function gshipKeep(j0,life){ var L=G.gsSmoke||(G.gsSmoke=[]); for(var k=j0;k<G.juice.length;k++){ var p=G.juice[k]; if(life){ p.life*=life; p.max=p.life; } L.push(p); } }
+/* down: the stamp and a big burst as it blows up (from updateOneBoss's last frame of 'dying') */
+function gshipDown(b){
+  if(!gshipOn()) return false;
+  G.gsDowns=(G.gsDowns||0)+1; var n=calm()?0.5:1;
+  fxParts(b.x,b.y,Math.round(40*n),GSHIP.fire,2.2); fxParts(b.x,b.y,Math.round(26*n),GSHIP.metal,1.4); fxSpray(b.x,b.y,-Math.PI/2,TAU,Math.round(30*n),['#ffffff','#ffe066'],2.4,1.6);
+  holdFor(GSHIP.down.hold); Haptic.tap(70,true);
+  stamp('GUNSHIP DOWN',5,b.x,b.y); return true;
+}
+/* smoke from the engine and sparks off the hull, worse the more of it is gone; on screen only */
+function gshipSmoke(b,dt){
+  var lost=1-gshipLive(b)/(b.maxHp||3); if(!(lost>0.02)) return;
+  if(Math.abs(b.x-G.cam.x)>W/2+120||Math.abs(b.y-G.cam.y)>H/2+120) return;
+  var oy=(b.alt||0)*34, ex=b.x-Math.cos(b.heading)*20, ey=b.y-oy-Math.sin(b.heading)*20, q=calm()?0.5:1;
+  var j0; G.juice=G.juice||[];
+  if(jrand()<dt*GSHIP.smoke*lost*q&&gshipRoom(2)){ j0=G.juice.length; fxSpray(ex,ey,b.heading+Math.PI,1.2,2,lost>0.6?['#5a5263','#8a8296','#3a3547']:['#8a8296','#b3adb8'],0.22,3.2); gshipKeep(j0,GSHIP.smokeLife); } // smoke hangs about longer than a spark
+  if(lost>0.3&&jrand()<dt*GSHIP.spark*(lost-0.3)*q&&gshipRoom(3)){ j0=G.juice.length; fxSpray(b.x+(jrand()-0.5)*40,b.y-oy+(jrand()-0.5)*24,jrand()*TAU,1,3,GSHIP.fire,1.2,0.8); gshipKeep(j0,0); }
+}
+/* drawing, inside drawOneBoss's hull transform (rotated to its heading): the hull's flash */
+function drawGshipFlash(b){ if(!(b.hitFx>0)) return; var a=Math.min(1,b.hitFx/0.08)*0.85;
+  ctx.save(); ctx.globalAlpha=a; ctx.fillStyle='#ffffff';
+  ctx.beginPath(); ctx.moveTo(-24,-10); ctx.lineTo(-12,-16); ctx.lineTo(14,-14); ctx.lineTo(30,-7); ctx.quadraticCurveTo(36,0,29,8); ctx.lineTo(13,15); ctx.lineTo(-14,14); ctx.lineTo(-24,9); ctx.closePath(); ctx.fill();
+  ctx.fillRect(-47,-3,32,6); for(var k=-1;k<=1;k+=2) ctx.fillRect(-15,k*18-4,28,8); ctx.restore(); }
+/* its health over it: while landed, and for a moment after it changes; sections of one health, the white strip draining */
+function drawGshipBar(b){
+  if(!gshipOn()||b.dead) return; var age=G.t-(b.barAt===undefined?-9:b.barAt), vis=b.state==='landed'?1:Math.max(0,Math.min(1,(GSHIP.show+GSHIP.fade-age)/GSHIP.fade)); if(!(vis>0)) return;
+  var mx=b.maxHp||3, w=GSHIP.barW, h=GSHIP.barH, x=b.x-w/2, y=b.y-(b.alt||0)*34-66, v=Math.max(0,gshipBar(b)), g=Math.max(v,gshipGhost(b)), k;
+  ctx.save(); ctx.globalAlpha=vis;
+  ctx.fillStyle='#14121a'; rr(x-2,y-2,w+4,h+4,4); ctx.fill();
+  if(g>v){ ctx.fillStyle='#ffffff'; ctx.fillRect(x+w*v/mx,y,w*(g-v)/mx,h); } // what that bite took, draining after
+  ctx.fillStyle=v<=1?'#ff5a66':'#f2b134'; ctx.fillRect(x,y,w*v/mx,h);
+  ctx.fillStyle='#14121a'; for(k=1;k<mx;k++) ctx.fillRect(x+w*k/mx-1,y,2,h); // a notch a health
+  ctx.restore();
 }
 /* ---------- progression (PROGRESSION.md) ----------
    Foundations (Momentum, Brute, Thick Skin, Hoarder) are bought once and always on. The six combat families are unlocked
@@ -10277,9 +10376,17 @@ function derekTag(x,y,who){ var D=G.drk, b=derekBub(), t=DEREK_TALK.tag+(D?D.lv:
      ever), still one bullet and never harder than a pistol round;
    - the wire is thin, faint and dashed (LO_WIRE_A, LO_DASH), conduit under the floor; the power travelling along it (the
      shimmer, the trip and the return) stays bright;
-   - three times the sparks from the armed box (LO_SPARK), and a big burst on the trip. */
+   - three times the sparks from the armed box (LO_SPARK), and a big burst on the trip.
+
+   Q59 (owner, 3 Dec evening: "make the electicity boxes spark more"; brief docs/briefs/2026-12-03-evening/BRIEF.md):
+   - the spit on the beat is twice Q51's (LO_SPIT for LO_SPARK), its sparks bigger (LO_BIG) and flying further (LO_FLY);
+   - between the beats the box crackles: a few small sparks on every half beat (LO_CRACKLE);
+   - now and then an arc jumps along the wire (lightsArc: on a half beat, one in LO_ARC_P, LO_ARC_LEN px of it, LO_ARC_T s);
+   - the trip's burst is about twice as big;
+   - Reduce motion keeps a quieter version (half the spit at Q51's size, a small crackle, half the arcs, Q51's trip).
+   All of it in G.juice on jrand, never Math.random. */
 var LIGHTS_AT={2:1,5:1,8:1};
-var LO_DARK_MIN=6, LO_DARK_MAX=16, LO_WIRE_A=0.4, LO_DASH=[7,6], LO_SPARK=3;
+var LO_DARK_MIN=6, LO_DARK_MAX=16, LO_WIRE_A=0.4, LO_DASH=[7,6], LO_SPARK=3, LO_SPIT=6, LO_BIG=1.6, LO_FLY=1.5, LO_CRACKLE=5, LO_ARC_P=0.12, LO_ARC_LEN=110, LO_ARC_T=0.24;
 var LO_RUN=2, LO_TOUCH=16, LO_NEAR=130, LO_TORCH=260, LO_HALF=0.36, LO_SWEEP=0.75, LO_BOLT=52, LO_SHUFFLE=24, LO_GLANCE=110;
 var LO_TRACK=0.8, LO_HOLD=0.5, LO_SHIM_V=900, LO_HEAR=340, LO_TURN=1.6, LO_FIRE_SPD=260, LO_DIM=0.9, LO_RES=0.5;
 var LO_POWER='#bfe6ff', LO_EYE='#fff3b0', LO_GOLD='#ffd75a';
@@ -10383,11 +10490,25 @@ function lightsTrip(L){
   L.mode='trip'; L.wa=0; L.wb=L.wire.len; L.trips++; L.sh.length=0; L.marks.length=0; L.darkT=0;
   L.darkPick=lightsDarkBeats(L,Math.floor(lightsBeat()+1e-9)); // how long this dark lasts: whole bars, seeded by the floor and the beat you trip it on
   var ba=Math.atan2(b.ny,b.nx), bc=[LO_POWER,'#ffffff',LO_GOLD]; // a big burst: a fountain out of the box, a wide fan and a ring of loose sparks
-  Snd.play('fusetrip',b.x,b.y); fxSpray(b.x,b.y,ba,1.5,30,bc,1.7,1.3); fxSpray(b.x,b.y,ba,3.2,18,bc,1.1); fxParts(b.x+b.nx*6,b.y+b.ny*6,16,[LO_POWER,'#ffffff'],1.2); holdFor(0.05);
+  Snd.play('fusetrip',b.x,b.y); L.arc=null;
+  if(calm()){ fxSpray(b.x,b.y,ba,1.5,30,bc,1.7,1.3); fxSpray(b.x,b.y,ba,3.2,18,bc,1.1); fxParts(b.x+b.nx*6,b.y+b.ny*6,16,[LO_POWER,'#ffffff'],1.2); } // Q51's burst
+  else { fxSpray(b.x,b.y,ba,1.5,64,bc,2.2,1.7); fxSpray(b.x,b.y,ba,3.4,36,bc,1.5,1.3); fxParts(b.x+b.nx*6,b.y+b.ny*6,32,[LO_POWER,'#ffffff',LO_GOLD],1.6); } // Q59: about twice it
+  holdFor(0.05);
   for(i=0;i<G.humans.length;i++){ h=G.humans[i]; if(h.dead) continue; beatCancel(h); h.torchBase=undefined; h.torchSw=undefined; h.torchLockT=0; } // what was told in the light is called off
   var by=G.humans.slice().filter(function(o){ return !o.dead&&!o.ty.hostile&&beatInView(o.x,o.y); }).sort(function(a,c){ return Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y); });
   for(i=0;i<by.length&&n<2;i++){ Snd.human(by[i],'alert'); n++; } // the people who saw it go: a yelp, not a crowd
 }
+/* Q59: an arc jumps along the wire, LO_ARC_LEN px of it somewhere on its length, its kinks rolled once on jrand */
+function lightsArc(L){ var w=L.wire, len=Math.min(LO_ARC_LEN,w.len), d0=jrand()*Math.max(0,w.len-len), j=[], k, p;
+  for(k=0;k<7;k++) j.push((jrand()-0.5)*14);
+  L.arc={d0:d0,d1:d0+len,t:0,j:j}; L.arcs=(L.arcs||0)+1;
+  p=upWirePt(w,d0); fxParts(p.x,p.y,4,[LO_POWER,'#ffffff'],0.6); p=upWirePt(w,d0+len); fxParts(p.x,p.y,4,[LO_POWER,'#ffffff'],0.6);
+  Snd.play('fusespark',p.x,p.y,1); }
+function drawLightsArc(L){ var A=L.arc; if(!A) return; var w=L.wire, n=A.j.length+1, k, p, q, a=1-A.t/LO_ARC_T, px=[], py=[];
+  for(k=0;k<=n;k++){ var s=A.d0+(A.d1-A.d0)*k/n; p=upWirePt(w,s); var x=p.x, y=p.y; q=upWirePt(w,Math.min(w.len,s+2)); var dx=q.x-x, dy=q.y-y, dl=Math.hypot(dx,dy)||1, o=(k>0&&k<n)?A.j[k-1]:0; px.push(x-dy/dl*o); py.push(y+dx/dl*o); }
+  ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round'; ctx.globalAlpha=Math.max(0,a);
+  for(var pass=0;pass<2;pass++){ ctx.strokeStyle=pass?'#ffffff':LO_POWER; ctx.lineWidth=pass?1.6:5; ctx.globalAlpha=Math.max(0,a)*(pass?1:0.45); ctx.beginPath(); ctx.moveTo(px[0],py[0]); for(k=1;k<px.length;k++) ctx.lineTo(px[k],py[k]); ctx.stroke(); }
+  ctx.restore(); }
 /* the dark for a random whole number of bars between LO_DARK_MIN and LO_DARK_MAX seconds at this floor's tempo. Seeded, never
    Math.random: the floor's seed mixed with the beat it is tripped on (at), so the same layout tripped on another beat gets
    another length and the game's random sequence is untouched */
@@ -10418,8 +10539,12 @@ function lightsUpdate(dt){
   // the cues while it is armed: a spit of sparks on the beat, a shimmer down the wire each bar, the glow when you come close
   var armed=lightsArmed(L), seen=beatNear(b.x,b.y);
   L.near=armed&&Math.hypot(hd.x-b.x,hd.y-b.y)<LO_NEAR; L.wob=L.near&&!calm()?L.wob+dt:0;
-  if(armed&&newBeat&&seen){ fxSpray(b.x+b.nx*10,b.y+b.ny*10,Math.atan2(b.ny,b.nx),1.6,LO_SPARK*(L.near?7:4),[LO_POWER,'#ffffff',LO_GOLD],L.near?1:0.8); // three times the old spit
- Snd.play('fusespark',b.x,b.y,L.near?1:0); if(((n%4)+4)%4===0){ L.sh.push(0); L.shims++; } }
+  if(armed&&newBeat&&seen){ var cm=calm(); fxSpray(b.x+b.nx*10,b.y+b.ny*10,Math.atan2(b.ny,b.nx),1.6,(cm?LO_SPARK:LO_SPIT)*(L.near?7:4),[LO_POWER,'#ffffff',LO_GOLD],(L.near?1:0.8)*(cm?1:LO_FLY),cm?1:LO_BIG); // Q59: twice Q51's spit, bigger and further (Reduce motion: Q51's)
+ L.spits=(L.spits||0)+1; Snd.play('fusespark',b.x,b.y,L.near?1:0); if(((n%4)+4)%4===0){ L.sh.push(0); L.shims++; } }
+  var hn=Math.floor(bt*2+1e-9), half=L.lastH!==undefined&&hn>L.lastH&&!newBeat; L.lastH=hn;
+  if(armed&&half&&seen){ fxParts(b.x+b.nx*12+(jrand()-0.5)*14,b.y+b.ny*12+(jrand()-0.5)*14,calm()?2:LO_CRACKLE,[LO_POWER,'#ffffff'],0.45); L.crackles=(L.crackles||0)+1; // Q59: a crackle between the beats
+    if(!L.arc&&jrand()<LO_ARC_P*(calm()?0.5:1)) lightsArc(L); }
+  if(L.arc){ L.arc.t+=dt; if(L.arc.t>LO_ARC_T||!armed) L.arc=null; }
   for(i=L.sh.length-1;i>=0;i--){ var was=L.sh[i], now=was+LO_SHIM_V*dt; L.sh[i]=now; // a shimmer of power runs from the box to the lamps
     for(k=0;k<L.lamps.length;k++) if(was<L.lamps[k].d&&now>=L.lamps[k].d){ L.flick[k]=0.3; if(beatInView(L.lamps[k].x,L.lamps[k].y)) fxParts(L.lamps[k].x,L.lamps[k].y,3,[LO_EYE,'#ffffff'],0.4); }
     if(now>L.wire.len||!armed) L.sh.splice(i,1); }
@@ -10501,7 +10626,7 @@ function drawLightsUnder(){
   if(L.mode==='trip'||L.mode==='back'){ sp=upWirePt(w,L.mode==='trip'?L.wa:L.wb); ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(sp.x,sp.y,4+Math.sin(G.t*40)*1.5,0,TAU); ctx.fill();
     ctx.strokeStyle=LO_POWER; ctx.lineWidth=2; ctx.globalAlpha=0.8; ctx.beginPath(); ctx.arc(sp.x,sp.y,8,0,TAU); ctx.stroke(); ctx.globalAlpha=1; }
   for(i=0;i<L.sh.length;i++) for(k=0;k<6;k++){ var sd=L.sh[i]-k*10; if(sd<0) break; sp=upWirePt(w,sd); ctx.fillStyle=k?LO_POWER:'#ffffff'; ctx.globalAlpha=1-k*0.15; ctx.beginPath(); ctx.arc(sp.x,sp.y,4-k*0.5,0,TAU); ctx.fill(); }
-  ctx.globalAlpha=1;
+  ctx.globalAlpha=1; drawLightsArc(L);
   for(k=0;k<L.lamps.length;k++){ var lp=L.lamps[k], fl=L.flick[k]>0&&Math.floor(L.flick[k]*30)%2===0, lo=lampOn(L,k);
     if(fl&&lo){ ctx.save(); ctx.globalCompositeOperation='lighter'; lightPool(lp.x,lp.y,70,'255,243,176',0.35); ctx.restore(); }
     ctx.fillStyle=lo?(L.flick[k]>0&&!fl?'#bdb48a':LO_EYE):'#3a3547'; ctx.strokeStyle='#14121a'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(lp.x,lp.y,8,0,TAU); ctx.fill(); ctx.stroke();
@@ -13409,11 +13534,13 @@ function drawOneBoss(b){
   ctx.strokeStyle='#171923'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(-18,-23); ctx.lineTo(18,-23); ctx.moveTo(-18,23); ctx.lineTo(18,23); ctx.stroke(); ctx.strokeStyle='#a9b7ac'; ctx.lineWidth=1.3; ctx.stroke();
   ctx.fillStyle='#252c36'; ctx.strokeStyle='#171923'; ctx.lineWidth=1.5; rr(-3,-31,15,6,2); ctx.fill(); ctx.stroke(); rr(-3,25,15,6,2); ctx.fill(); ctx.stroke(); ctx.fillStyle='#e9514e'; ctx.fillRect(9,-30,3,4); ctx.fillStyle='#a9df57'; ctx.fillRect(9,26,3,4);
   if(b.hp<b.maxHp){ ctx.strokeStyle='#2b282d'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(-18,-6); ctx.lineTo(-9,-2); ctx.lineTo(-13,4); ctx.lineTo(-5,9); ctx.stroke(); if(b.hp<=1){ ctx.fillStyle='#a73435'; ctx.beginPath(); ctx.moveTo(1,4); ctx.lineTo(10,3); ctx.lineTo(12,11); ctx.lineTo(3,12); ctx.fill(); } }
+  drawGshipFlash(b); // Q59: a bite's white flash on the hull
   ctx.save(); ctx.translate(-45,0); ctx.rotate(b.rot*1.5); ctx.strokeStyle='#171923'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(8,0); ctx.stroke(); ctx.restore(); ctx.restore();
   ctx.save(); ctx.translate(b.x,b.y-oy);
   if(b.state!=='landed'){ ctx.fillStyle='rgba(167,188,166,.06)'; ctx.beginPath(); ctx.arc(0,0,53,0,TAU); ctx.fill(); }
   for(k=0;k<4;k++){ ctx.save(); ctx.rotate(b.rot+k*Math.PI/2); ctx.fillStyle=b.state==='landed'?'#303e3d':'rgba(24,31,36,.65)'; ctx.strokeStyle='#171923'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(3,-2); ctx.lineTo(51,-4); ctx.lineTo(52,1); ctx.lineTo(8,3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='#c7cf9c'; ctx.fillRect(43,-3,7,3); ctx.restore(); }
   ctx.strokeStyle='#171923'; ctx.lineWidth=1.5; charEllipse(0,0,4,4,'#b8c4ac',true); ctx.restore();
+  drawGshipBar(b); // Q59: its health, dropping in chunks with the white strip
 }
 
 
@@ -13827,12 +13954,19 @@ $('tree').addEventListener('click',function(e){
 /* ---------- the city (pick an area) ---------- */
 /* Pick a mode (owner, 10 Oct: less to read; 3 Dec, Q53: "story should be first and rampage should be last", "Uptown is a
    part of stories", "Parade Royale should sit within the other game tiles inside EAT", "lock Rampage"): STORY with its
-   chapters inside (Uptown next, free roam once unlocked), PARADE ROYALE, then RAMPAGE locked while it is rebuilt. */
-function royaleOpen(){ return !!(Royale.net&&Royale.net.open); }
+   chapters inside (Uptown next, free roam once unlocked), PARADE ROYALE, then RAMPAGE locked while it is rebuilt.
+   Q60 (owner, 3 Dec evening: "the office should be similar to uptown in the eat section", "lock royale aswell needs
+   development"): the office run is a chapter card like Uptown's, its EAT the one STORY had; Parade Royale is locked as
+   Rampage is. ROYALE_LOCK is the one switch: false brings the tile and the #join= links back, untouched. */
+var ROYALE_LOCK=true;
+function royaleOpen(){ return !ROYALE_LOCK&&!!(Royale.net&&Royale.net.open); }
+function downCityHtml(){ var d=DISTRICTS[0]; // Downtown: the office, the gym, the lab, then the city
+  return '<div class="chapter downmode" title="'+d.name+'"><span class="ct"><span class="ck">CHAPTER ONE</span><span class="cn">'+d.name.toUpperCase()+'</span><span class="cb">'+d.blurb+'</span></span><button class="mid" data-play="downtown">EAT</button></div>'; }
 function renderCity(){
-  var free=META.free&&META.free.unlocked, ch=upCityHtml()+(free?'<div class="chapter freemode"><span class="ct"><span class="cn">FREE ROAM</span></span><button class="mid" data-free="1">EAT</button></div>':''), html='<div class="modes">'
-    +'<div class="mode storymode"><div class="an">STORY</div><div class="ab">Office, gym, lab, city.</div><button class="big" data-play="downtown">EAT</button>'+(ch?'<div class="chapters">'+ch+'</div>':'')+'</div>' // Uptown's chapter (50-uptown.js)
-    +(royaleOpen()?'<div class="mode royalemode"><div class="an">PARADE ROYALE</div><div class="ab">Twelve hordes. One city. One left standing.</div><button class="big royale" data-royale="1">EAT</button></div>':'')
+  var free=META.free&&META.free.unlocked, ch=downCityHtml()+upCityHtml()+(free?'<div class="chapter freemode"><span class="ct"><span class="cn">FREE ROAM</span></span><button class="mid" data-free="1">EAT</button></div>':''), html='<div class="modes">'
+    +'<div class="mode storymode"><div class="an">STORY</div><div class="chapters">'+ch+'</div></div>' // Downtown's chapter, then Uptown's (50-uptown.js)
+    +(royaleOpen()?'<div class="mode royalemode"><div class="an">PARADE ROYALE</div><div class="ab">Twelve hordes. One city. One left standing.</div><button class="big royale" data-royale="1">EAT</button></div>'
+      :ROYALE_LOCK?'<div class="mode royalemode locked" aria-disabled="true"><div class="an">PARADE ROYALE</div><div class="ab">:lock: BEING REBUILT</div></div>':'') // locked (Q60: "needs development"); its menu, bots and sims stay
     +'<div class="mode rampmode locked" aria-disabled="true"><div class="an">RAMPAGE</div><div class="ab">:lock: BEING REBUILT</div>'+(META.ramp&&META.ramp.runs>0?'<div class="rec">Best '+fmt(META.ramp.bestT)+' · horde '+META.ramp.bestMob+'</div>':'')+'</div></div>'; // locked (owner, 3 Dec: "it'll need a rework"); startRampage stays for its sims
   var skinsKnown=Object.keys(META.badges||{}).length>0||['vampire','werewolf','mummy'].some(skinUnlocked)||Object.keys(META.toneOwn||{}).length>0; // skins appear once you have found a badge or earned a colour
   if(skinsKnown) html+='<div class="skinrow">'; else html+='<div class="skinrow" hidden>';
@@ -16047,7 +16181,7 @@ Royale.boot=function(){
   /* A hidden tab gets no animation frames; the host of a match keeps stepping on a timer so the guests never freeze. */
   var hiddenAt=0; var hiddenIv=setInterval(function(){ try{ if(!(document.hidden&&G&&G.match)){ hiddenAt=0; return; } var now=Date.now(); if(!hiddenAt) hiddenAt=now; var n=Math.min(20,Math.floor((now-hiddenAt)/50)); hiddenAt+=n*50;
     for(var k=0;k<n;k++){ if(G.match.host&&(state==='play'||state==='pause')) update(0.05); else if(!G.match.host&&Royale.net&&Royale.net.guestUpdate&&(state==='play'||state==='pause')) Royale.net.guestUpdate(0.05); else if(Royale.net&&Royale.net.pump) Royale.net.pump(0.05); } }catch(e){} },50); if(hiddenIv&&hiddenIv.unref) hiddenIv.unref(); // browsers throttle a hidden tab's timers to about once a second: each tick catches up to a second of match time; unref lets a headless sim exit
-  if(Royale.net&&Royale.net.open){ var m=/#join=([A-Za-z]{4})/.exec(location.hash||''); if(m) Royale.net.open(m[1].toUpperCase()); } };
+  if(royaleOpen()){ var m=/#join=([A-Za-z]{4})/.exec(location.hash||''); if(m) Royale.net.open(m[1].toUpperCase()); } }; // locked (Q60, ROYALE_LOCK in 47-city-pick.js): a #join= link opens the title as any link
 function playerById(id){ var ps=G.players||[]; for(var i=0;i<ps.length;i++) if(ps[i].id===id) return ps[i]; return null; }
 /* ---------- Parade Royale: net (lane B; ROYALE.md §6.1-6.4) ---------- */
 /* Lobbies, the transport, snapshots, input and prediction. The host simulates; a guest draws what the host sends and
